@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Crypto Futures Risk Calculator — Position Size, Liquidation Price &amp; R:R | Ledger &amp; Edge</title>
+  <meta name="description" content="Free crypto futures calculator: enter capital, leverage, entries, stop-loss and take-profit to get margin, average entry, estimated liquidation price, 1R risk, fees and risk-to-reward (R:R) instantly. No sign-up, works offline." />
+  <link rel="canonical" href="https://yunhahihu-creator.github.io/crypto-calculator.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ledger &amp; Edge" />
+  <meta property="og:title" content="Free Crypto Futures Risk Calculator — Position Size, Liquidation Price &amp; R:R" />
+  <meta property="og:description" content="Plan a crypto futures trade before you enter: margin, average entry, estimated liquidation price, 1R risk, fees and risk-to-reward (R:R), calculated instantly in your browser." />
+  <meta property="og:url" content="https://yunhahihu-creator.github.io/crypto-calculator.html" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Free Crypto Futures Risk Calculator — Position Size, Liquidation &amp; R:R" />
+  <meta name="twitter:description" content="Free browser-based calculator for crypto futures position size, estimated liquidation price, 1R risk and R:R. No sign-up, works offline." />
+  <meta name="theme-color" content="#0f172a" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Crypto Futures Position, Liquidation & R:R Risk Calculator",
+        "url": "https://yunhahihu-creator.github.io/crypto-calculator.html",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Works offline in any modern browser",
+        "description": "Free crypto futures calculator for position size, average entry, estimated isolated-margin liquidation price, 1R risk, fees after rebate and risk-to-reward ratio (R:R).",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": { "@type": "Organization", "name": "Ledger & Edge" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I calculate crypto futures position size?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Margin = Capital x Position Size %. Multiply the margin by leverage to get the notional position size. For example, $1,000 capital at 10% commits $100 of margin, and at 10x leverage that is a $1,000 notional position. Your 1R risk is then measured from the average entry to the stop-loss at that position size." }
+          },
+          {
+            "@type": "Question",
+            "name": "How is the estimated liquidation price calculated?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The calculator uses an isolated-margin approximation. For a long: Average Entry x (1 - 1 / Leverage + 0.005). For a short: Average Entry x (1 + 1 / Leverage - 0.005). The 0.005 (0.5%) term is a maintenance-margin buffer. Exchanges apply their own maintenance tiers, fees and funding, so the real liquidation price may differ slightly." }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I calculate risk-to-reward (R:R) and 1R?",
+            "acceptedAnswer": { "@type": "Answer", "text": "1R = |Average Entry - Stop-Loss| x Total Size (coins), which is what you lose if stopped out. Profit at Target = |Take-Profit - Average Entry| x Total Size. R:R = Profit at Target / 1R. A 1.2:1 or higher ratio means every $1 risked targets at least $1.20." }
+          },
+          {
+            "@type": "Question",
+            "name": "What do the PASS, OK, SAFE, LOW R:R, CHECK and DANGER badges mean?",
+            "acceptedAnswer": { "@type": "Answer", "text": "PASS means R:R is at least 1.2:1; LOW R:R means it is below that rule. Direction OK means Stop-Loss < Entry < Take-Profit for a long (reversed for a short); CHECK means a price is on the wrong side. SAFE means the stop-loss is hit before the estimated liquidation price; DANGER means liquidation would come first." }
+          },
+          {
+            "@type": "Question",
+            "name": "Are trading fees and rebates included?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Round-trip Fees = Notional x (Maker fee + Taker fee). Net Profit after Rebate = Profit at Target - Fees x (1 - Rebate rate). The default 0.02% maker, 0.05% taker and 60% rebate are typical futures values; edit them to match your exchange." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-deep: #0b1220;
+      --panel: #1e293b;
+      --panel-2: #172338;
+      --line: #334155;
+      --line-soft: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --muted-2: #cbd5e1;
+      --gold: #eab308;
+      --gold-2: #facc15;
+      --gold-ink: #0f172a;
+      --input-bg: #fef3c7;
+      --input-text: #0f172a;
+      --ok: #4ade80;
+      --danger: #f87171;
+      --neutral: #94a3b8;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(1100px 560px at 50% -220px, #1e293b 0%, #0f172a 58%, #0b1220 100%) #0b1220;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: var(--gold-2); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    /* header */
+    .site-header { border-bottom: 1px solid var(--line-soft); background: rgba(15, 23, 42, 0.72); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; letter-spacing: -0.01em; font-size: 18px; }
+    .brand svg { width: 28px; height: 28px; display: block; }
+    .brand .amp { color: var(--gold); }
+    .header-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(234, 179, 8, 0.4); background: rgba(234, 179, 8, 0.08); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+
+    /* hero */
+    .hero { padding: 38px 0 22px; }
+    .eyebrow { margin: 0 0 10px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+    h1 { margin: 0 0 12px; font-size: clamp(28px, 4.4vw, 42px); line-height: 1.12; letter-spacing: -0.025em; font-weight: 800; }
+    h1 .accent { color: var(--gold); }
+    .hero p.sub { margin: 0; color: var(--muted); font-size: 16px; max-width: 760px; }
+
+    /* calculator layout */
+    .calc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: 20px; align-items: start; margin-top: 18px; }
+    .panel { background: linear-gradient(180deg, #1e293b 0%, #182338 100%); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
+    .group + .group { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+    .group-title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 14px; font-weight: 800; letter-spacing: 0.01em; color: var(--gold-2); }
+    .group-title .step { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.12); color: var(--gold-2); font-size: 12px; font-weight: 800; flex: none; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid2 + .grid2 { margin-top: 12px; }
+    .field { min-width: 0; }
+    .field label, .field .label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted-2); margin-bottom: 5px; letter-spacing: 0.01em; }
+    .field .label .opt { color: var(--muted); font-weight: 600; }
+    .field .hint { display: block; margin-top: 5px; font-size: 11.5px; color: var(--muted); }
+    .field input[type="number"] {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--input-text);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-family: inherit;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+    .field input[type="number"]::-webkit-outer-spin-button,
+    .field input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .field input[type="number"]:focus { outline: none; border-color: var(--gold-2); box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.32); }
+    .field input::placeholder { color: rgba(15, 23, 42, 0.42); font-weight: 600; }
+    .field.side-field { display: flex; flex-direction: column; }
+
+    .side-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; background: #0f172a; border: 1.5px solid var(--gold); border-radius: 10px; }
+    .side-opt { position: relative; display: block; }
+    .side-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+    .side-opt span { display: block; text-align: center; padding: 7px 0; border-radius: 7px; font-size: 15px; font-weight: 800; color: var(--muted); cursor: pointer; user-select: none; }
+    .side-opt input:checked + span { background: var(--gold); color: var(--gold-ink); }
+    .side-opt input:focus-visible + span { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+    .side-opt:hover span { color: var(--text); }
+    .side-opt input:checked:hover + span { color: var(--gold-ink); }
+
+    details.advanced { margin-top: 12px; border-top: 1px dashed var(--line-soft); padding-top: 10px; }
+    details.advanced summary { cursor: pointer; list-style: none; font-size: 12.5px; font-weight: 700; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    details.advanced summary::-webkit-details-marker { display: none; }
+    details.advanced summary::before { content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); color: var(--gold-2); font-size: 12px; line-height: 1; }
+    details.advanced[open] summary::before { content: "–"; }
+    details.advanced summary:hover { color: var(--gold-2); }
+    details.advanced .adv-body { padding-top: 10px; }
+
+    .fee-note { margin: 12px 0 0; font-size: 11.5px; color: var(--muted); }
+
+    /* results */
+    .results { position: sticky; top: 14px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--neutral); background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.26); white-space: nowrap; }
+    .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+    .badge .b-label { opacity: 0.78; font-weight: 600; }
+    .badge strong { font-weight: 800; letter-spacing: 0.02em; }
+    .badge.pass { color: #4ade80; background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.38); }
+    .badge.danger { color: #f87171; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); }
+
+    .res-head { display: flex; align-items: center; gap: 9px; margin: 16px 0 4px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .res-head:first-of-type { margin-top: 0; }
+    .res-head .step { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.12); color: var(--gold-2); font-size: 11px; font-weight: 800; flex: none; }
+    .rows { margin: 0; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 2px; border-bottom: 1px solid var(--line-soft); }
+    .row:last-child { border-bottom: 0; }
+    .row dt { margin: 0; color: var(--muted-2); font-size: 13.5px; font-weight: 600; }
+    .row dd { margin: 0; font-family: var(--mono); font-size: 17px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .row dd .pct { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-family: inherit; font-size: 12px; font-weight: 700; color: var(--gold-2); background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.3); vertical-align: 2px; }
+    .row.sub dd { font-size: 14px; color: var(--muted); }
+    .row.hl { margin-top: 8px; padding: 11px 12px; border: 1px solid rgba(234, 179, 8, 0.42); border-radius: 12px; background: linear-gradient(90deg, rgba(234, 179, 8, 0.14), rgba(234, 179, 8, 0.05)); }
+    .row.hl dt { color: var(--gold-2); font-weight: 700; }
+    .row.hl dd { color: var(--gold-2); font-size: 21px; }
+
+    /* inline CTA under results */
+    .cta-inline { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: #0f172a; border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .cta-inline .kicker { margin: 0 0 2px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+    .cta-inline .title { margin: 0; font-size: 15px; font-weight: 800; }
+    .cta-inline .desc { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap; border: 1px solid rgba(234, 179, 8, 0.5); color: var(--gold-2); background: rgba(234, 179, 8, 0.08); transition: transform 0.12s ease, background 0.12s ease; }
+    .btn:hover { background: rgba(234, 179, 8, 0.18); transform: translateY(-1px); }
+    .btn-gold { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+    .btn-gold:hover { background: var(--gold-2); }
+
+    /* products */
+    .section { padding-top: 46px; }
+    .section h2 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.02em; font-weight: 800; }
+    .section .section-sub { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+    .products { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .product { position: relative; display: flex; flex-direction: column; background: linear-gradient(180deg, #1e293b 0%, #182338 100%); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+    .product.featured { border-color: rgba(234, 179, 8, 0.6); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.18), 0 18px 44px rgba(0, 0, 0, 0.32); }
+    .product .pill { display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-2); background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.35); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
+    .product h3 { margin: 0 0 4px; font-size: 17px; line-height: 1.3; font-weight: 800; letter-spacing: -0.01em; }
+    .product .price { margin: 0 0 10px; font-size: 24px; font-weight: 800; font-family: var(--mono); color: var(--gold-2); }
+    .product .price s { color: var(--muted); font-size: 15px; font-weight: 600; margin-left: 6px; }
+    .product .price .save { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-family: inherit; font-size: 11.5px; font-weight: 800; color: #052e16; background: var(--ok); vertical-align: 3px; }
+    .product p.desc { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+    .product ul { margin: 0 0 16px; padding: 0 0 0 18px; color: var(--muted-2); font-size: 13px; }
+    .product ul li { margin-bottom: 4px; }
+    .product .btn { margin-top: auto; width: 100%; }
+
+    /* FAQ */
+    .faq { display: grid; gap: 10px; }
+    .faq details { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 0 18px; }
+    .faq summary { cursor: pointer; list-style: none; padding: 15px 0; font-size: 15.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; color: var(--gold); font-size: 20px; font-weight: 700; line-height: 1; flex: none; }
+    .faq details[open] summary::after { content: "–"; }
+    .faq .answer { padding: 0 0 16px; color: var(--muted); font-size: 14px; margin: 0; }
+    .faq .answer code { font-family: var(--mono); font-size: 12.5px; color: var(--gold-2); background: rgba(234, 179, 8, 0.08); padding: 1px 5px; border-radius: 5px; }
+
+    /* disclaimer + footer */
+    .disclaimer { margin-top: 34px; padding: 16px 18px; border-radius: 14px; border: 1px dashed var(--line); background: rgba(15, 23, 42, 0.55); color: var(--muted); font-size: 12.5px; }
+    .disclaimer strong { color: var(--muted-2); }
+    footer { margin-top: 30px; border-top: 1px solid var(--line-soft); padding: 22px 0 34px; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+    .footer-inner a { color: var(--gold-2); text-decoration: none; }
+    .footer-inner a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .calc-grid { grid-template-columns: 1fr; }
+      .results { position: static; }
+      .products { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .wrap { padding: 0 14px; }
+      .hero { padding: 26px 0 14px; }
+      .panel { padding: 16px; border-radius: 16px; }
+      .row dd { font-size: 16px; }
+      .row.hl dd { font-size: 19px; }
+      .grid2 { gap: 9px; }
+      .field label { font-size: 12px; }
+      .cta-inline { flex-direction: column; align-items: stretch; }
+      .cta-inline .btn { width: 100%; }
+      .header-tag { display: none; }
+    }
+    @media (min-width: 901px) and (max-height: 860px) {
+      .results { position: static; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Ledger &amp; Edge — back to top">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#eab308"/>
+          <path d="M8 21.5l5-5 3.5 3 7-8" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="23.5" cy="11.5" r="1.8" fill="#0f172a"/>
+        </svg>
+        <span>Ledger <span class="amp">&amp;</span> Edge</span>
+      </a>
+      <span class="header-tag">Free Tool · No Sign-up</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Free Crypto Futures Risk Calculator</p>
+      <h1>Crypto Position Size, <span class="accent">Liquidation</span> &amp; R:R Calculator</h1>
+      <p class="sub">Plan a futures trade before you enter. Type your capital, leverage, entries, stop-loss and target — margin, average entry, estimated liquidation price, 1R risk, fees and risk-to-reward update instantly in your browser. Nothing is sent anywhere.</p>
+    </section>
+
+    <section class="calc-grid" aria-label="Crypto futures risk calculator">
+      <!-- ============================ INPUTS ============================ -->
+      <div class="panel inputs">
+        <div class="group">
+          <h2 class="group-title"><span class="step">1</span>Capital &amp; Risk Setup</h2>
+          <div class="grid2">
+            <div class="field">
+              <label for="capital">Capital ($)</label>
+              <input type="number" id="capital" inputmode="decimal" step="any" min="0" value="1000" placeholder="1000" autocomplete="off" />
+              <span class="hint">Total trading capital for this account</span>
+            </div>
+            <div class="field">
+              <label for="sizePct">Position Size (% of capital)</label>
+              <input type="number" id="sizePct" inputmode="decimal" step="any" min="0" max="100" value="10" placeholder="10" autocomplete="off" />
+              <span class="hint">Share of capital committed to this trade</span>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="leverage">Leverage (x)</label>
+              <input type="number" id="leverage" inputmode="decimal" step="any" min="0" value="10" placeholder="10" autocomplete="off" />
+              <span class="hint">Calculated on isolated margin</span>
+            </div>
+            <div class="field side-field">
+              <span class="label" id="side-label">Side</span>
+              <div class="side-toggle" role="radiogroup" aria-labelledby="side-label">
+                <label class="side-opt"><input type="radio" name="side" value="Long" checked /><span>Long</span></label>
+                <label class="side-opt"><input type="radio" name="side" value="Short" /><span>Short</span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2 class="group-title"><span class="step">2</span>Entry Plan</h2>
+          <div class="grid2">
+            <div class="field">
+              <label for="entry1">First Entry Price ($)</label>
+              <input type="number" id="entry1" inputmode="decimal" step="any" min="0" value="91250" placeholder="91250" autocomplete="off" />
+              <span class="hint">Limit price of your first entry</span>
+            </div>
+            <div class="field">
+              <label for="entry2">Second Entry Price ($) <span class="opt">— optional</span></label>
+              <input type="number" id="entry2" inputmode="decimal" step="any" min="0" value="90500" placeholder="Leave blank for single entry" autocomplete="off" />
+              <span class="hint">Leave blank for a single entry</span>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="stop">Stop-Loss Price ($)</label>
+              <input type="number" id="stop" inputmode="decimal" step="any" min="0" value="90200" placeholder="90200" autocomplete="off" />
+              <span class="hint">Below the entry average (long) or above it (short)</span>
+            </div>
+            <div class="field">
+              <label for="target">Take-Profit Price ($)</label>
+              <input type="number" id="target" inputmode="decimal" step="any" min="0" value="92400" placeholder="92400" autocomplete="off" />
+              <span class="hint">Your first take-profit target</span>
+            </div>
+          </div>
+
+          <details class="advanced">
+            <summary>Entry split weights (optional · default 50 / 50)</summary>
+            <div class="adv-body grid2">
+              <div class="field">
+                <label for="weight1">First Entry Weight</label>
+                <input type="number" id="weight1" inputmode="decimal" step="any" min="0" value="50" placeholder="50" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="weight2">Second Entry Weight</label>
+                <input type="number" id="weight2" inputmode="decimal" step="any" min="0" value="50" placeholder="50" autocomplete="off" />
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="group">
+          <h2 class="group-title"><span class="step">3</span>Fee Assumptions</h2>
+          <div class="grid2" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+            <div class="field">
+              <label for="makerPct">Maker (%)</label>
+              <input type="number" id="makerPct" inputmode="decimal" step="any" min="0" value="0.02" placeholder="0.02" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="takerPct">Taker (%)</label>
+              <input type="number" id="takerPct" inputmode="decimal" step="any" min="0" value="0.05" placeholder="0.05" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="rebatePct">Fee Rebate (%)</label>
+              <input type="number" id="rebatePct" inputmode="decimal" step="any" min="0" max="100" value="60" placeholder="60" autocomplete="off" />
+            </div>
+          </div>
+          <p class="fee-note">Defaults: 0.02% limit entry, 0.05% market exit, 60% of fees paid back. Edit to match your exchange.</p>
+        </div>
+      </div>
+
+      <!-- ============================ RESULTS ============================ -->
+      <div class="panel results" id="results">
+        <div class="badges" aria-label="Trade checks">
+          <span class="badge" id="badge-rr"><span class="dot"></span><span class="b-label">R:R rule</span><strong id="badge-rr-value">—</strong></span>
+          <span class="badge" id="badge-direction"><span class="dot"></span><span class="b-label">Direction</span><strong id="badge-direction-value">—</strong></span>
+          <span class="badge" id="badge-liquidation"><span class="dot"></span><span class="b-label">Liquidation</span><strong id="badge-liquidation-value">—</strong></span>
+        </div>
+
+        <div class="res-head"><span class="step">4</span>Position Size</div>
+        <dl class="rows">
+          <div class="row"><dt>Margin</dt><dd id="out-margin">—</dd></div>
+          <div class="row"><dt>Avg Entry</dt><dd id="out-avg">—</dd></div>
+          <div class="row"><dt>Notional</dt><dd id="out-notional">—</dd></div>
+          <div class="row sub"><dt>Total Size (coins)</dt><dd id="out-size">—</dd></div>
+          <div class="row"><dt>Est. Liquidation Price</dt><dd id="out-liq">—</dd></div>
+        </dl>
+
+        <div class="res-head"><span class="step">5</span>Risk &amp; Reward</div>
+        <dl class="rows">
+          <div class="row"><dt>1R Risk</dt><dd><span id="out-risk">—</span><span class="pct" id="out-riskpct">—</span></dd></div>
+          <div class="row"><dt>Profit at Target</dt><dd id="out-profit">—</dd></div>
+          <div class="row"><dt>R:R</dt><dd id="out-rr">—</dd></div>
+          <div class="row"><dt>Fees</dt><dd id="out-fees">—</dd></div>
+          <div class="row hl"><dt>Net Profit after Rebate</dt><dd id="out-net">—</dd></div>
+        </dl>
+        <p class="fee-note" style="margin-top:10px;">R:R rule: 1.2 : 1 or higher passes. Direction: Long needs Stop &lt; Entry &lt; Target; Short needs Target &lt; Entry &lt; Stop. Liquidation must sit beyond your stop-loss.</p>
+
+        <div class="cta-inline">
+          <div>
+            <p class="kicker">Want this in your own sheet?</p>
+            <p class="title">Free Excel &amp; Google Sheets Calculator</p>
+            <p class="desc">Same formulas, works offline — $0+</p>
+          </div>
+          <a class="btn btn-gold" href="https://yunhahi.gumroad.com/l/free-crypto-risk-calculator" target="_blank" rel="noopener noreferrer">Download free →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ PRODUCTS ============================ -->
+    <section class="section" id="tools" aria-labelledby="tools-title">
+      <h2 id="tools-title">Take your risk plan further</h2>
+      <p class="section-sub">Spreadsheet versions of this calculator and the full trading journal — Excel &amp; Google Sheets, formulas only, instant download.</p>
+      <div class="products">
+        <article class="product">
+          <span class="pill">Free · $0+</span>
+          <h3>Free Excel &amp; Google Sheets Calculator</h3>
+          <p class="price">$0+</p>
+          <p class="desc">This exact calculator as a spreadsheet: position size, average entry, liquidation price, 1R, R:R, fees and rebate — in one tab.</p>
+          <ul>
+            <li>Same formulas as the web tool</li>
+            <li>Excel &amp; Google Sheets compatible</li>
+            <li>Works offline, no macros</li>
+          </ul>
+          <a class="btn" href="https://yunhahi.gumroad.com/l/free-crypto-risk-calculator" target="_blank" rel="noopener noreferrer">Get the free calculator →</a>
+        </article>
+
+        <article class="product">
+          <span class="pill">Trading Journal · $15</span>
+          <h3>Crypto Futures Trading Journal</h3>
+          <p class="price">$15</p>
+          <p class="desc">Log every trade and see whether your edge is real: full 100-trade log, dashboard, compounding simulator and vault risk management.</p>
+          <ul>
+            <li>Full 100-trade log &amp; Dashboard (win rate, profit factor, max drawdown)</li>
+            <li>12-month Compounding Simulator</li>
+            <li>Vault risk management &amp; Pre-Trade Calculator</li>
+          </ul>
+          <a class="btn" href="https://yunhahi.gumroad.com/l/glzjjm" target="_blank" rel="noopener noreferrer">View the journal →</a>
+        </article>
+
+        <article class="product featured">
+          <span class="pill">Best value · Bundle A</span>
+          <h3>All-in-One Trading &amp; Investing Suite</h3>
+          <p class="price">$39 <s>$53</s><span class="save">Save $14 · −26%</span></p>
+          <p class="desc">Three templates in one bundle: crypto futures, stock trading journal &amp; position size calculator, and dividend / ETF income tracker.</p>
+          <ul>
+            <li>Crypto + Stock + Dividend — 3 templates</li>
+            <li>Stock Trading Journal &amp; Position Size Risk Calculator</li>
+            <li>Dividend &amp; ETF Monthly Income Tracker + DRIP Simulator</li>
+          </ul>
+          <a class="btn btn-gold" href="https://yunhahi.gumroad.com/l/all-in-one-trading-investing-suite" target="_blank" rel="noopener noreferrer">Get the bundle →</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================ FAQ ============================ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Crypto futures calculator — FAQ</h2>
+      <p class="section-sub">How position size, estimated liquidation price, 1R and R:R are calculated here.</p>
+      <div class="faq">
+        <details open>
+          <summary>How do I calculate crypto futures position size?</summary>
+          <p class="answer">Position size starts with the margin you commit: <code>Margin = Capital × Position Size %</code>. Multiply the margin by leverage to get the notional position size: <code>Notional = Margin × Leverage</code>. For example, $1,000 capital at 10% commits $100 of margin, and at 10x leverage that is a $1,000 position. With two entries, the margin is split by your weights (default 50 / 50) and the average entry is the quantity-weighted average of both fills. Your 1R risk is measured from the average entry to the stop-loss at that total position size — not from the margin alone.</p>
+        </details>
+        <details>
+          <summary>How is the estimated liquidation price calculated?</summary>
+          <p class="answer">This calculator uses an isolated-margin approximation. For a long: <code>Avg Entry × (1 − 1 / Leverage + 0.005)</code>. For a short: <code>Avg Entry × (1 + 1 / Leverage − 0.005)</code>. The 0.005 (0.5%) term is a maintenance-margin buffer. Exchanges use their own maintenance-margin tiers, fees and funding, so your real liquidation price may differ slightly — always keep the stop-loss well on the safe side of the estimate.</p>
+        </details>
+        <details>
+          <summary>How do I calculate risk-to-reward (R:R) and 1R?</summary>
+          <p class="answer"><code>1R = |Avg Entry − Stop-Loss| × Total Size (coins)</code> — the dollar amount you lose if the stop is hit. <code>Profit at Target = |Take-Profit − Avg Entry| × Total Size</code>. Then <code>R:R = Profit at Target ÷ 1R</code>. A 1.2:1 ratio or higher means every $1 risked is targeting at least $1.20. The calculator also subtracts round-trip fees after your rebate rate, so Net Profit after Rebate shows what actually reaches your account.</p>
+        </details>
+        <details>
+          <summary>What do the PASS, OK, SAFE, LOW R:R, CHECK and DANGER badges mean?</summary>
+          <p class="answer"><strong>PASS</strong> = R:R is 1.2:1 or higher; <strong>LOW R:R</strong> = below the rule. <strong>Direction OK</strong> = Stop-Loss &lt; Avg Entry &lt; Take-Profit for a long (Target &lt; Entry &lt; Stop for a short); <strong>CHECK</strong> = a price sits on the wrong side. <strong>SAFE</strong> = the stop-loss is reached before the estimated liquidation price; <strong>DANGER</strong> = liquidation would come first.</p>
+        </details>
+        <details>
+          <summary>Are trading fees and rebates included?</summary>
+          <p class="answer">Yes. <code>Fees = Notional × (Maker fee + Taker fee)</code> for the round trip, and <code>Net Profit after Rebate = Profit at Target − Fees × (1 − Rebate rate)</code>. Defaults are 0.02% maker, 0.05% taker and a 60% fee rebate — typical futures values. Edit the Fee Assumptions fields to match your own exchange and rebate service.</p>
+        </details>
+        <details>
+          <summary>Does this calculator store my data?</summary>
+          <p class="answer">No. Everything runs in your browser as plain HTML and JavaScript — no accounts, no cookies, no tracking scripts, no servers. Your inputs never leave your device, and the page works offline once loaded.</p>
+        </details>
+      </div>
+    </section>
+
+    <p class="disclaimer"><strong>Disclaimer:</strong> For educational &amp; risk-planning purposes only. Estimated isolated-margin liquidation price may differ from your exchange. Nothing on this page is financial advice; trading crypto futures involves substantial risk of loss.</p>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© <span id="year">2026</span> Ledger &amp; Edge · Free trading tools &amp; spreadsheets</span>
+      <a href="https://yunhahi.gumroad.com/" target="_blank" rel="noopener noreferrer">Ledger &amp; Edge on Gumroad →</a>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* CALC_START */
+    function xlRound(value, digits) {
+      if (typeof value !== 'number' || !isFinite(value)) return NaN;
+      var d = digits || 0;
+      var sign = value < 0 ? -1 : 1;
+      var abs = Math.abs(value);
+      var scaled = Number(abs.toPrecision(15) + 'e' + d);
+      if (!isFinite(scaled)) return NaN;
+      var rounded = Number(Math.round(scaled) + 'e-' + d);
+      return sign * rounded;
+    }
+
+    function numOrNull(v) {
+      if (v === null || v === undefined) return null;
+      if (typeof v === 'string') {
+        v = v.replace(/[,\s$%]/g, '');
+        if (v === '') return null;
+      }
+      var n = typeof v === 'number' ? v : Number(v);
+      return isFinite(n) ? n : null;
+    }
+
+    // raw uses user-facing units: capital ($), sizePct (%), leverage (x), side,
+    // entry1, entry2, stop, target ($), weight1, weight2 (relative), makerPct, takerPct, rebatePct (%).
+    // Returns null for any value that cannot be computed from the inputs.
+    function computeRisk(raw) {
+      raw = raw || {};
+      var capital = numOrNull(raw.capital);
+      var sizePct = numOrNull(raw.sizePct);
+      var leverage = numOrNull(raw.leverage);
+      var side = raw.side === 'Short' ? 'Short' : 'Long';
+      var e1 = numOrNull(raw.entry1);
+      var e2 = numOrNull(raw.entry2);
+      var w1 = numOrNull(raw.weight1);
+      var w2 = numOrNull(raw.weight2);
+      var stop = numOrNull(raw.stop);
+      var target = numOrNull(raw.target);
+      var makerPct = numOrNull(raw.makerPct);
+      var takerPct = numOrNull(raw.takerPct);
+      var rebatePct = numOrNull(raw.rebatePct);
+
+      var out = {
+        side: side,
+        margin: null, avgEntry: null, notional: null, totalSize: null, liq: null,
+        risk1R: null, riskPct: null, profitTarget: null, targetPct: null, rr: null,
+        fees: null, netProfit: null,
+        badges: { rr: null, direction: null, liquidation: null }
+      };
+
+      var hasCapital = capital !== null && capital > 0;
+      var hasSize = sizePct !== null && sizePct >= 0;
+      var hasLev = leverage !== null && leverage > 0;
+      var hasE1 = e1 !== null && e1 > 0;
+      var e2Used = hasE1 && e2 !== null && e2 > 0;
+
+      // Position size
+      if (hasCapital && hasSize) {
+        out.margin = xlRound(capital * (sizePct / 100), 2);
+      }
+      if (out.margin !== null && hasLev) {
+        var alloc1 = 1, alloc2 = 0;
+        if (e2Used && w1 !== null && w2 !== null && (w1 + w2) > 0) {
+          alloc1 = xlRound(w1 / (w1 + w2), 4);
+          alloc2 = xlRound(w2 / (w1 + w2), 4);
+        }
+        var m1 = xlRound(out.margin * alloc1, 2);
+        var m2 = xlRound(out.margin * alloc2, 2);
+        var n1 = xlRound(m1 * leverage, 2);
+        var n2 = xlRound(m2 * leverage, 2);
+        out.notional = xlRound(n1 + n2, 2);
+        if (hasE1) {
+          var q1 = n1 / e1;
+          var q2 = e2Used ? n2 / e2 : 0;
+          var qty = q1 + q2;
+          if (isFinite(qty) && qty > 0) {
+            out.totalSize = qty;
+            out.avgEntry = xlRound((n1 + n2) / qty, 2);
+          }
+        }
+      }
+      if (out.avgEntry !== null && hasLev) {
+        out.liq = side === 'Short'
+          ? xlRound(out.avgEntry * (1 + 1 / leverage - 0.005), 2)
+          : xlRound(out.avgEntry * (1 - 1 / leverage + 0.005), 2);
+      }
+
+      // Fees
+      if (out.notional !== null && makerPct !== null && takerPct !== null) {
+        out.fees = xlRound(out.notional * ((makerPct + takerPct) / 100), 2);
+      }
+
+      // Risk & reward
+      if (out.avgEntry !== null && out.totalSize !== null && stop !== null) {
+        out.risk1R = xlRound(Math.abs(out.avgEntry - stop) * out.totalSize, 2);
+        if (hasCapital) out.riskPct = xlRound(out.risk1R / capital, 4);
+      }
+      if (out.avgEntry !== null && out.totalSize !== null && target !== null) {
+        out.profitTarget = xlRound(Math.abs(target - out.avgEntry) * out.totalSize, 2);
+        if (hasCapital) out.targetPct = xlRound(out.profitTarget / capital, 4);
+      }
+      if (out.profitTarget !== null && out.risk1R !== null && out.risk1R !== 0) {
+        out.rr = xlRound(out.profitTarget / out.risk1R, 2);
+      }
+      if (out.profitTarget !== null && out.fees !== null && rebatePct !== null) {
+        out.netProfit = xlRound(out.profitTarget - out.fees * (1 - rebatePct / 100), 2);
+      }
+
+      // Checks / badges
+      if (out.rr !== null) {
+        out.badges.rr = out.rr >= 1.2 ? 'PASS' : 'LOW R:R';
+      }
+      if (out.avgEntry !== null && stop !== null && target !== null) {
+        var dirOk = side === 'Long'
+          ? (stop < out.avgEntry && out.avgEntry < target)
+          : (target < out.avgEntry && out.avgEntry < stop);
+        out.badges.direction = dirOk ? 'OK' : 'CHECK';
+      }
+      if (out.liq !== null && stop !== null) {
+        var safe = side === 'Long' ? stop > out.liq : stop < out.liq;
+        out.badges.liquidation = safe ? 'SAFE' : 'DANGER';
+      }
+      return out;
+    }
+    /* CALC_END */
+
+    function isNum(v) { return typeof v === 'number' && isFinite(v); }
+    function fmtUsd(v) {
+      if (!isNum(v)) return '—';
+      var sign = v < 0 ? '-' : '';
+      return sign + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtRatio(v) { return isNum(v) ? v.toFixed(2) : '—'; }
+    function fmtPct(v) { return isNum(v) ? (v * 100).toFixed(2) + '%' : '—'; }
+    function fmtSize(v) {
+      if (!isNum(v)) return '—';
+      return Number(v.toFixed(6)).toLocaleString('en-US', { maximumFractionDigits: 6 });
+    }
+
+    var ids = ['capital', 'sizePct', 'leverage', 'entry1', 'entry2', 'stop', 'target', 'weight1', 'weight2', 'makerPct', 'takerPct', 'rebatePct'];
+    var el = {};
+    ids.forEach(function (id) { el[id] = document.getElementById(id); });
+
+    var out = {
+      margin: document.getElementById('out-margin'),
+      avg: document.getElementById('out-avg'),
+      notional: document.getElementById('out-notional'),
+      size: document.getElementById('out-size'),
+      liq: document.getElementById('out-liq'),
+      risk: document.getElementById('out-risk'),
+      riskpct: document.getElementById('out-riskpct'),
+      profit: document.getElementById('out-profit'),
+      rr: document.getElementById('out-rr'),
+      fees: document.getElementById('out-fees'),
+      net: document.getElementById('out-net')
+    };
+    var badgeEls = {
+      rr: { box: document.getElementById('badge-rr'), value: document.getElementById('badge-rr-value') },
+      direction: { box: document.getElementById('badge-direction'), value: document.getElementById('badge-direction-value') },
+      liquidation: { box: document.getElementById('badge-liquidation'), value: document.getElementById('badge-liquidation-value') }
+    };
+
+    function getSide() {
+      var checked = document.querySelector('input[name="side"]:checked');
+      return checked ? checked.value : 'Long';
+    }
+
+    function setBadge(key, state, tone) {
+      var b = badgeEls[key];
+      b.value.textContent = state || '—';
+      b.box.classList.remove('pass', 'danger');
+      if (tone === 'pass') b.box.classList.add('pass');
+      if (tone === 'danger') b.box.classList.add('danger');
+    }
+
+    function update() {
+      var res = computeRisk({
+        capital: el.capital.value,
+        sizePct: el.sizePct.value,
+        leverage: el.leverage.value,
+        side: getSide(),
+        entry1: el.entry1.value,
+        entry2: el.entry2.value,
+        stop: el.stop.value,
+        target: el.target.value,
+        weight1: el.weight1.value,
+        weight2: el.weight2.value,
+        makerPct: el.makerPct.value,
+        takerPct: el.takerPct.value,
+        rebatePct: el.rebatePct.value
+      });
+
+      out.margin.textContent = fmtUsd(res.margin);
+      out.avg.textContent = fmtUsd(res.avgEntry);
+      out.notional.textContent = fmtUsd(res.notional);
+      out.size.textContent = fmtSize(res.totalSize);
+      out.liq.textContent = fmtUsd(res.liq);
+      out.risk.textContent = fmtUsd(res.risk1R);
+      out.riskpct.textContent = fmtPct(res.riskPct);
+      out.profit.textContent = fmtUsd(res.profitTarget);
+      out.rr.textContent = fmtRatio(res.rr);
+      out.fees.textContent = fmtUsd(res.fees);
+      out.net.textContent = fmtUsd(res.netProfit);
+
+      setBadge('rr', res.badges.rr, res.badges.rr === 'PASS' ? 'pass' : (res.badges.rr ? 'danger' : null));
+      setBadge('direction', res.badges.direction, res.badges.direction === 'OK' ? 'pass' : (res.badges.direction ? 'danger' : null));
+      setBadge('liquidation', res.badges.liquidation, res.badges.liquidation === 'SAFE' ? 'pass' : (res.badges.liquidation ? 'danger' : null));
+
+      return res;
+    }
+
+    ids.forEach(function (id) {
+      el[id].addEventListener('input', update);
+      el[id].addEventListener('change', update);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="side"]'), function (r) {
+      r.addEventListener('change', update);
+    });
+
+    var yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+    window.LedgerEdgeRisk = { computeRisk: computeRisk, xlRound: xlRound, update: update };
+    update();
+  })();
+  </script>
+</body>
+</html>
