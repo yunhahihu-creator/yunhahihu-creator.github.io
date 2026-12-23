@@ -893,7 +893,7 @@
       out.investment.textContent = fmtUsd(res.investment);
       out.yieldPre.textContent = isNum(res.yieldPrePct) ? fmtPct2(res.yieldPrePct) : '—';
       out.yieldNet.textContent = isNum(res.yieldNetPct) ? fmtPct2(res.yieldNetPct) : '—';
-      out.taxDrag.textContent = isNum(res.taxDragPct) ? fmtPct2(res.taxDragPct) + ' pp' : '—';
+      out.taxDrag.textContent = isNum(res.taxDragPct) ? res.taxDragPct.toFixed(2) + ' pp' : '—';
 
       buildFreqTable(res);
 
