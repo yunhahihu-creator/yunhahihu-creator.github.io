@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Dividend Tax Calculator — After-Tax Dividend Income &amp; Net Yield | Ledger &amp; Edge</title>
+  <meta name="description" content="Free dividend tax calculator: enter your annual dividend or portfolio value and yield, pick a withholding rate (US 15%, Korea 15.4% or custom) and payment frequency to see pre-tax and after-tax income per year, month, day and payment, the tax withheld, your net yield and the capital needed for a target monthly income. No sign-up, works offline." />
+  <link rel="canonical" href="https://yunhahihu-creator.github.io/dividend-tax-calculator.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ledger &amp; Edge" />
+  <meta property="og:title" content="Free Dividend Tax Calculator — What You Actually Keep" />
+  <meta property="og:description" content="Pre-tax and after-tax dividends per year, month, day and payment, the tax withheld, your after-tax yield and the capital needed to reach a target monthly income." />
+  <meta property="og:url" content="https://yunhahihu-creator.github.io/dividend-tax-calculator.html" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Free Dividend Tax Calculator — After-Tax Dividend Income &amp; Net Yield" />
+  <meta name="twitter:description" content="See what you keep after dividend tax: annual, monthly and daily net income, tax withheld, net yield and a target-monthly-income reverse calculation. No sign-up, works offline." />
+  <meta name="theme-color" content="#0f172a" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Dividend Tax Calculator — After-Tax Dividend Income & Net Yield",
+        "url": "https://yunhahihu-creator.github.io/dividend-tax-calculator.html",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Works offline in any modern browser",
+        "description": "Free calculator that shows pre-tax and after-tax dividend income per year, month, day and payment for a chosen tax rate and payment frequency, the tax withheld, the after-tax effective yield and the portfolio value needed for a target monthly dividend income.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": { "@type": "Organization", "name": "Ledger & Edge" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How is the after-tax dividend calculated?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Tax withheld = annual dividend x tax rate. After-tax annual dividend = annual dividend x (1 - tax rate). The after-tax monthly and daily figures divide that annual amount by 12 and 365, and each payment divides it by the number of payments per year (12 monthly, 4 quarterly, 2 semiannual or 1 annual). After-tax effective yield = after-tax annual dividend / portfolio value x 100. Payment frequency changes the size of each payment, not the annual total." }
+          },
+          {
+            "@type": "Question",
+            "name": "What dividend tax rate should I use — US 15% or Korea 15.4%?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The presets are common withholding rates. US 15% is the treaty rate commonly applied to US-source dividends for Korean residents, usually via a W-8BEN form. Korea 15.4% is 14% income tax plus 1.4% local income tax on domestic dividends. Your actual rate depends on the account type (a tax-advantaged account may be 0%), the country of the payer, the treaty and comprehensive-income rules, and foreign tax credits are not modeled here. Any rate can be typed directly into the tax field." }
+          },
+          {
+            "@type": "Question",
+            "name": "How much do I need to receive $X a month after tax?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Target monthly income x 12 gives the after-tax annual dividend you need. Divide that by your after-tax dividend yield to get the portfolio value required. For example, at a 3.825% after-tax yield (a 4.5% yield with 15% tax), $500 a month after tax ($6,000 a year) needs about $156,863 of capital. Pre-tax annual dividend needed = after-tax annual dividend / (1 - tax rate)." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+
+    :root {
+      --bg: #0f172a;
+      --bg-deep: #0b1220;
+      --panel: #1e293b;
+      --panel-2: #172338;
+      --line: #334155;
+      --line-soft: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --muted-2: #cbd5e1;
+      --gold: #eab308;
+      --gold-2: #facc15;
+      --gold-ink: #0f172a;
+      --input-bg: #fef3c7;
+      --input-text: #0f172a;
+      --ok: #4ade80;
+      --danger: #f87171;
+      --warn: #fb923c;
+      --neutral: #94a3b8;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(1100px 560px at 50% -220px, #1e293b 0%, #0f172a 58%, #0b1220 100%) #0b1220;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: var(--gold-2); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    /* header */
+    .site-header { border-bottom: 1px solid var(--line-soft); background: rgba(15, 23, 42, 0.72); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; letter-spacing: -0.01em; font-size: 18px; }
+    .brand svg { width: 28px; height: 28px; display: block; }
+    .brand .amp { color: var(--gold); }
+    .header-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(234, 179, 8, 0.4); background: rgba(234, 179, 8, 0.08); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+    .header-nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .header-nav a { font-size: 12.5px; font-weight: 700; color: var(--muted-2); text-decoration: none; }
+    .header-nav a:hover { color: var(--gold-2); }
+
+    /* hero */
+    .hero { padding: 38px 0 18px; }
+    .eyebrow { margin: 0 0 10px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+    h1 { margin: 0 0 12px; font-size: clamp(28px, 4.4vw, 42px); line-height: 1.12; letter-spacing: -0.025em; font-weight: 800; }
+    h1 .accent { color: var(--gold); }
+    .hero p.sub { margin: 0; color: var(--muted); font-size: 16px; max-width: 780px; }
+
+    /* calculator layout */
+    .calc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: 20px; align-items: start; margin-top: 16px; }
+    .panel { background: linear-gradient(180deg, #1e293b 0%, #182338 100%); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); min-width: 0; }
+    .group + .group { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+    .group-title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 14px; font-weight: 800; letter-spacing: 0.01em; color: var(--gold-2); }
+    .group-title .step { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.12); color: var(--gold-2); font-size: 12px; font-weight: 800; flex: none; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid2 + .grid2 { margin-top: 12px; }
+    .field { min-width: 0; }
+    .field label, .field .label { display: block; font-size: 12px; font-weight: 700; color: var(--muted-2); margin-bottom: 4px; letter-spacing: 0.01em; }
+    .field .hint { display: block; margin-top: 5px; font-size: 11.5px; color: var(--muted); }
+    .field input[type="number"], .field input[type="text"] {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--input-text);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 15.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-family: inherit;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+    .field input[type="number"]::-webkit-outer-spin-button,
+    .field input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .field input:focus { outline: none; border-color: var(--gold-2); box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.32); }
+    .field input::placeholder { color: rgba(15, 23, 42, 0.42); font-weight: 600; }
+
+    /* period slider */
+    .range-field { margin-top: 12px; }
+    .range-row { display: flex; align-items: center; gap: 12px; }
+    .range-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--gold); height: 28px; cursor: pointer; }
+    .range-row input[type="number"] { width: 84px; flex: none; text-align: center; }
+
+    /* DRIP toggle */
+    .toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .toggle-btn { appearance: none; text-align: left; cursor: pointer; font: inherit; padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--line); background: #0f172a; color: var(--muted-2); display: flex; flex-direction: column; gap: 2px; }
+    .toggle-btn strong { font-size: 14px; font-weight: 800; letter-spacing: 0.02em; }
+    .toggle-btn span { font-size: 11.5px; color: var(--muted); }
+    .toggle-btn:hover { border-color: rgba(234, 179, 8, 0.5); }
+    .toggle-btn[aria-checked="true"] { border-color: var(--gold); background: linear-gradient(180deg, rgba(234, 179, 8, 0.18), rgba(234, 179, 8, 0.07)); color: var(--gold-2); }
+    .toggle-btn[aria-checked="true"] span { color: var(--muted-2); }
+    .toggle-btn:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+    .debt-note { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+
+    /* results */
+    .results { position: sticky; top: 14px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--neutral); background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.26); white-space: nowrap; }
+    .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+    .badge .b-label { opacity: 0.78; font-weight: 600; }
+    .badge strong { font-weight: 800; letter-spacing: 0.02em; }
+    .badge.pass { color: #4ade80; background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.38); }
+    .badge.danger { color: #f87171; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); }
+    .badge.gold { color: var(--gold-2); background: rgba(234, 179, 8, 0.14); border-color: rgba(234, 179, 8, 0.45); }
+
+    .verdict { margin: 0 0 14px; padding: 11px 14px; border: 1px solid rgba(234, 179, 8, 0.42); border-radius: 12px; background: linear-gradient(90deg, rgba(234, 179, 8, 0.14), rgba(234, 179, 8, 0.05)); color: var(--gold-2); font-size: 14.5px; font-weight: 800; line-height: 1.45; }
+    .verdict.muted { color: var(--muted); font-weight: 700; background: rgba(148, 163, 184, 0.07); border-color: var(--line); }
+
+    /* DRIP effect highlight */
+    .drip-highlight { margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(234, 179, 8, 0.5); background: linear-gradient(120deg, rgba(234, 179, 8, 0.16), rgba(234, 179, 8, 0.04)); }
+    .drip-highlight .hl-kicker { margin: 0 0 4px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+    .drip-highlight .hl-big { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-family: var(--mono); font-size: clamp(26px, 4.2vw, 36px); font-weight: 800; color: var(--gold-2); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .drip-highlight .hl-pct { font-size: 0.55em; padding: 3px 9px; border-radius: 999px; background: rgba(234, 179, 8, 0.2); border: 1px solid rgba(234, 179, 8, 0.5); white-space: nowrap; }
+    .drip-highlight .hl-note { margin: 6px 0 0; font-size: 12px; color: var(--muted-2); }
+
+    .res-head { display: flex; align-items: center; gap: 9px; margin: 16px 0 6px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .res-head:first-of-type { margin-top: 0; }
+    .res-head .step { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.12); color: var(--gold-2); font-size: 11px; font-weight: 800; flex: none; }
+    .rows { margin: 0; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 2px; border-bottom: 1px solid var(--line-soft); }
+    .row:last-child { border-bottom: 0; }
+    .row dt { margin: 0; color: var(--muted-2); font-size: 13.5px; font-weight: 600; }
+    .row dd { margin: 0; font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .row.sub dd { font-size: 14px; color: var(--muted); }
+
+    /* DRIP ON / OFF cards */
+    .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+    .plan-card { border: 1px solid var(--line); border-radius: 14px; background: #0f172a; padding: 14px; min-width: 0; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+    .plan-card.selected { border-color: rgba(234, 179, 8, 0.75); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.25); background: #101c33; }
+    .plan-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .plan-name { font-size: 14px; font-weight: 800; color: var(--gold-2); }
+    .plan-rule { font-size: 11px; color: var(--muted); }
+    .plan-big { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; font-family: var(--mono); font-size: clamp(19px, 2.1vw, 25px); font-weight: 800; line-height: 1.15; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .plan-duration { margin: 2px 0 8px; font-size: 12px; color: var(--muted); }
+    .plan-rows { margin: 0; padding: 8px 0 0; border-top: 1px solid var(--line-soft); }
+    .plan-rows div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 3px 0; }
+    .plan-rows dt { margin: 0; font-size: 12px; color: var(--muted); }
+    .plan-rows dd { margin: 0; font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* chart */
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 2px 0 6px; font-size: 12px; color: var(--muted-2); font-weight: 600; }
+    .chart-legend .sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--gold); vertical-align: middle; margin-right: 6px; }
+    .chart-legend .sw.off { border-top: 3px dashed var(--muted); }
+    .chart-wrap { border: 1px solid var(--line); border-radius: 12px; background: #0b1426; padding: 8px 6px 2px; }
+    .chart-wrap svg { display: block; width: 100%; height: auto; }
+
+    /* tables */
+    .table-wrap { margin-top: 10px; max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+    table.data { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+    table.data th, table.data td { padding: 6px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line-soft); }
+    table.data th:first-child, table.data td:first-child { text-align: left; }
+    table.data thead th { position: sticky; top: 0; background: #111c30; color: var(--muted); font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+    table.data td { font-family: var(--mono); color: var(--muted-2); }
+    table.data tbody tr:last-child td { border-bottom: 0; }
+    table.data td:first-child { font-family: inherit; font-weight: 700; color: var(--muted); }
+    table.data tr.total-row td { color: var(--gold-2); font-weight: 800; background: rgba(234, 179, 8, 0.07); }
+    .table-note { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); }
+    details.sched { margin-top: 10px; border-top: 1px dashed var(--line-soft); padding-top: 10px; }
+    details.sched summary { cursor: pointer; list-style: none; font-size: 12.5px; font-weight: 700; color: var(--muted-2); display: flex; align-items: center; gap: 6px; }
+    details.sched summary::-webkit-details-marker { display: none; }
+    details.sched summary::before { content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); color: var(--gold-2); font-size: 12px; line-height: 1; flex: none; }
+    details.sched[open] summary::before { content: "–"; }
+    details.sched summary:hover { color: var(--gold-2); }
+
+    /* inline CTA under results */
+    .cta-inline { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: #0f172a; border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .cta-inline .kicker { margin: 0 0 2px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+    .cta-inline .title { margin: 0; font-size: 15px; font-weight: 800; }
+    .cta-inline .desc { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap; border: 1px solid rgba(234, 179, 8, 0.5); color: var(--gold-2); background: rgba(234, 179, 8, 0.08); transition: transform 0.12s ease, background 0.12s ease; }
+    .btn:hover { background: rgba(234, 179, 8, 0.18); transform: translateY(-1px); }
+    .btn-gold { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+    .btn-gold:hover { background: var(--gold-2); }
+
+    /* products */
+    .section { padding-top: 46px; }
+    .section h2 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.02em; font-weight: 800; }
+    .section .section-sub { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+    .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .product { position: relative; display: flex; flex-direction: column; background: linear-gradient(180deg, #1e293b 0%, #182338 100%); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+    .product.featured { border-color: rgba(234, 179, 8, 0.6); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.18), 0 18px 44px rgba(0, 0, 0, 0.32); }
+    .product .pill { display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-2); background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.35); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
+    .product h3 { margin: 0 0 4px; font-size: 17px; line-height: 1.3; font-weight: 800; letter-spacing: -0.01em; }
+    .product .price { margin: 0 0 10px; font-size: 24px; font-weight: 800; font-family: var(--mono); color: var(--gold-2); }
+    .product .price s { color: var(--muted); font-size: 15px; font-weight: 600; margin-left: 6px; }
+    .product .price .save { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-family: inherit; font-size: 11.5px; font-weight: 800; color: #052e16; background: var(--ok); vertical-align: 3px; }
+    .product p.desc { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+    .product ul { margin: 0 0 16px; padding: 0 0 0 18px; color: var(--muted-2); font-size: 13px; }
+    .product ul li { margin-bottom: 4px; }
+    .product .btn { margin-top: auto; width: 100%; }
+
+    /* FAQ */
+    .faq { display: grid; gap: 10px; }
+    .faq details { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 0 18px; }
+    .faq summary { cursor: pointer; list-style: none; padding: 15px 0; font-size: 15.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; color: var(--gold); font-size: 20px; font-weight: 700; line-height: 1; flex: none; }
+    .faq details[open] summary::after { content: "–"; }
+    .faq .answer { padding: 0 0 16px; color: var(--muted); font-size: 14px; margin: 0; }
+    .faq .answer code { font-family: var(--mono); font-size: 12.5px; color: var(--gold-2); background: rgba(234, 179, 8, 0.08); padding: 1px 5px; border-radius: 5px; }
+
+    /* disclaimer + footer */
+    .disclaimer { margin-top: 34px; padding: 16px 18px; border-radius: 14px; border: 1px dashed var(--line); background: rgba(15, 23, 42, 0.55); color: var(--muted); font-size: 12.5px; }
+    .disclaimer strong { color: var(--muted-2); }
+    footer { margin-top: 30px; border-top: 1px solid var(--line-soft); padding: 22px 0 34px; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+    .footer-inner a { color: var(--gold-2); text-decoration: none; }
+    .footer-inner a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .calc-grid { grid-template-columns: minmax(0, 1fr); }
+      .results { position: static; }
+      .products { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .plan-grid { grid-template-columns: 1fr; }
+      .products { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .wrap { padding: 0 14px; }
+      .hero { padding: 26px 0 14px; }
+      .panel { padding: 16px; border-radius: 16px; }
+      .row dd { font-size: 15px; }
+      .grid2 { gap: 9px; }
+      .field label { font-size: 11.5px; }
+      .cta-inline { flex-direction: column; align-items: stretch; }
+      .cta-inline .btn { width: 100%; }
+      .header-tag { display: none; }
+      .header-nav { display: none; }
+      .toggle-btn { padding: 10px 11px; }
+      .row { flex-wrap: wrap; }
+      .row dd { white-space: normal; }
+      .plan-rows div { flex-direction: column; align-items: flex-start; gap: 0; }
+      .plan-rows dd { white-space: normal; }
+    }
+    @media (min-width: 901px) and (max-height: 860px) {
+      .results { position: static; }
+    }
+  
+
+    /* ---- dividend tax calculator additions ---- */
+    .stack-gap { margin-top: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+    .chip { appearance: none; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--muted-2); background: #0f172a; border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 12px; transition: border-color 0.12s ease, background 0.12s ease; }
+    .chip:hover { border-color: rgba(234, 179, 8, 0.5); }
+    .chip[aria-pressed="true"] { border-color: var(--gold); background: rgba(234, 179, 8, 0.16); color: var(--gold-2); }
+    .chip:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+    .field select { width: 100%; background: var(--input-bg); color: var(--input-text); border: 1.5px solid var(--gold); border-radius: 10px; padding: 9px 11px; font-size: 15.5px; font-weight: 700; font-family: inherit; }
+    .field select:focus { outline: none; border-color: var(--gold-2); box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.32); }
+    .mode-pane[hidden] { display: none; }
+    .formula-box { margin-top: 8px; border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; background: rgba(15, 23, 42, 0.55); color: var(--muted-2); font-size: 12.5px; line-height: 1.65; }
+    .formula-box p { margin: 0 0 8px; }
+    .formula-box p:last-child { margin-bottom: 0; }
+    .formula-box code { font-family: var(--mono); font-size: 11.5px; color: var(--gold-2); background: rgba(234, 179, 8, 0.08); padding: 1px 5px; border-radius: 5px; white-space: normal; overflow-wrap: anywhere; }
+    .hl-pct { font-size: 0.42em; }
+    .target-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+    .target-card { border: 1px solid var(--line); border-radius: 14px; background: #0f172a; padding: 14px; min-width: 0; }
+    .target-card .tc-label { margin: 0 0 4px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+    .target-card .tc-big { margin: 0; font-family: var(--mono); font-size: clamp(20px, 2.4vw, 27px); font-weight: 800; color: var(--gold-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.15; }
+    .target-card .tc-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    @media (max-width: 600px) {
+      .target-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .stack-gap { margin-top: 10px; }
+      .chip { padding: 7px 10px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Ledger &amp; Edge — back to top">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#eab308"/>
+          <path d="M8 21.5l5-5 3.5 3 7-8" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="23.5" cy="11.5" r="1.8" fill="#0f172a"/>
+        </svg>
+        <span>Ledger <span class="amp">&amp;</span> Edge</span>
+      </a>
+      <nav class="header-nav" aria-label="More free tools">
+        <a href="https://yunhahihu-creator.github.io/crypto-liquidation-calculator.html">Crypto Liquidation Calculator</a>
+        <a href="https://yunhahihu-creator.github.io/stock-average-down-calculator.html">Stock Average-Down Calculator</a>
+      </nav>
+      <span class="header-tag">Free Tool · No Sign-up</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Free Dividend Tax &amp; Net Income Calculator</p>
+      <h1>Dividend Tax Calculator — <span class="accent">What You Actually Keep</span></h1>
+      <p class="sub">Enter your annual dividend (or a portfolio value and yield), pick a withholding rate and payment frequency to see pre-tax and after-tax dividend income per year, month, day and payment — plus how much capital you need to reach a target monthly income. Everything is calculated in your browser; nothing is sent anywhere.</p>
+    </section>
+
+    <div class="calc-grid" aria-label="Dividend tax calculator">
+      <div class="panel inputs">
+        <div class="group">
+          <h2 class="group-title"><span class="step">1</span>Your Dividend Income</h2>
+          <div class="toggle-group" role="radiogroup" aria-label="Dividend input mode">
+            <button type="button" class="toggle-btn" id="mode-annual" role="radio" aria-checked="true" data-mode="annual">
+              <strong>Annual dividend ($)</strong>
+              <span>You know the gross dividend</span>
+            </button>
+            <button type="button" class="toggle-btn" id="mode-yield" role="radio" aria-checked="false" data-mode="yield">
+              <strong>Portfolio × yield (%)</strong>
+              <span>You know the value &amp; yield</span>
+            </button>
+          </div>
+          <div class="grid2 stack-gap">
+            <div class="field">
+              <label for="investment">Portfolio value ($)</label>
+              <input type="number" id="investment" inputmode="decimal" step="any" min="0" value="20000" placeholder="20000" autocomplete="off" />
+              <span class="hint">Current market value of the dividend portfolio</span>
+            </div>
+            <div class="field mode-pane" id="field-annual">
+              <label for="annualDividend">Annual dividend ($)</label>
+              <input type="number" id="annualDividend" inputmode="decimal" step="any" min="0" value="900" placeholder="900" autocomplete="off" />
+              <span class="hint">Total gross dividends received per year</span>
+            </div>
+            <div class="field mode-pane" id="field-yield" hidden>
+              <label for="yieldPct">Dividend yield (%)</label>
+              <input type="number" id="yieldPct" inputmode="decimal" step="any" min="0" max="100" value="4.5" placeholder="4.5" autocomplete="off" />
+              <span class="hint">Annual dividend ÷ portfolio value, e.g. 4.5</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2 class="group-title"><span class="step">2</span>Dividend Tax Rate</h2>
+          <div class="chips" role="group" aria-label="Common tax rate presets">
+            <button type="button" class="chip" data-rate="15" aria-pressed="true">US 15%</button>
+            <button type="button" class="chip" data-rate="15.4" aria-pressed="false">Korea 15.4%</button>
+            <button type="button" class="chip" data-rate="0" aria-pressed="false">0% · tax-advantaged</button>
+          </div>
+          <div class="field">
+            <label for="taxRate">Dividend tax rate (%)</label>
+            <input type="number" id="taxRate" inputmode="decimal" step="any" min="0" max="100" value="15" placeholder="15" autocomplete="off" />
+            <span class="hint">US 15% = common treaty withholding on US dividends · Korea 15.4% = 14% income tax + 1.4% local</span>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2 class="group-title"><span class="step">3</span>Payment Frequency</h2>
+          <div class="field">
+            <label for="frequency">How often are dividends paid?</label>
+            <select id="frequency">
+              <option value="12">Monthly — 12 payments a year</option>
+              <option value="4" selected>Quarterly — 4 payments a year</option>
+              <option value="2">Semiannual — 2 payments a year</option>
+              <option value="1">Annual — 1 payment a year</option>
+            </select>
+            <span class="hint">Changes the per-payment amount only — the annual total stays the same</span>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2 class="group-title"><span class="step">4</span>Target Monthly Income (Reverse)</h2>
+          <div class="field">
+            <label for="targetMonthly">Target after-tax monthly dividend ($)</label>
+            <input type="number" id="targetMonthly" inputmode="decimal" step="any" min="0" value="500" placeholder="500" autocomplete="off" />
+            <span class="hint">How much capital do you need to keep this much a month?</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel results" id="results">
+        <div class="badges" aria-label="Dividend tax summary">
+          <span class="badge" id="badge-yield"><span class="dot"></span><span class="b-label">After-tax yield</span><strong id="badge-yield-value">—</strong></span>
+          <span class="badge" id="badge-tax"><span class="dot"></span><span class="b-label">Tax rate</span><strong id="badge-tax-value">—</strong></span>
+          <span class="badge" id="badge-freq"><span class="dot"></span><span class="b-label">Payments</span><strong id="badge-freq-value">—</strong></span>
+        </div>
+
+        <p class="verdict" id="out-verdict">—</p>
+
+        <div class="drip-highlight">
+          <p class="hl-kicker">After-tax annual dividend</p>
+          <p class="hl-big"><span id="out-net-annual">—</span><span class="hl-pct" id="out-net-yield-pct">—</span></p>
+          <p class="hl-note" id="out-net-note">—</p>
+        </div>
+
+        <div class="res-head"><span class="step">5</span>Pre-tax vs After-tax Income</div>
+        <div class="plan-grid">
+          <article class="plan-card" aria-label="Pre-tax dividend income">
+            <div class="plan-top"><span class="plan-name">Pre-tax</span><span class="plan-rule">Gross dividends</span></div>
+            <div class="plan-big"><span id="out-pre-annual">—</span></div>
+            <p class="plan-duration">Per year, before tax</p>
+            <dl class="plan-rows">
+              <div><dt>Monthly</dt><dd id="out-pre-monthly">—</dd></div>
+              <div><dt>Daily (365-day basis)</dt><dd id="out-pre-daily">—</dd></div>
+              <div><dt id="out-pre-period-label">Quarterly payment</dt><dd id="out-pre-period">—</dd></div>
+            </dl>
+          </article>
+          <article class="plan-card selected" aria-label="After-tax dividend income">
+            <div class="plan-top"><span class="plan-name">After tax</span><span class="plan-rule">What you keep</span></div>
+            <div class="plan-big"><span id="out-net-annual-card">—</span></div>
+            <p class="plan-duration">Per year, after withholding</p>
+            <dl class="plan-rows">
+              <div><dt>Monthly</dt><dd id="out-net-monthly-card">—</dd></div>
+              <div><dt>Daily (365-day basis)</dt><dd id="out-net-daily-card">—</dd></div>
+              <div><dt id="out-net-period-label">Quarterly payment</dt><dd id="out-net-period">—</dd></div>
+            </dl>
+          </article>
+        </div>
+        <p class="table-note">Payment frequency changes how the annual dividend is split into payments — not the annual total.</p>
+
+        <div class="res-head"><span class="step">6</span>Tax &amp; Yield Breakdown</div>
+        <dl class="rows">
+          <div class="row"><dt>Annual dividend (pre-tax)</dt><dd id="out-annual">—</dd></div>
+          <div class="row sub"><dt>Withholding tax</dt><dd id="out-tax">—</dd></div>
+          <div class="row"><dt>Net annual dividend (after tax)</dt><dd id="out-net-annual-row">—</dd></div>
+          <div class="row sub"><dt>Net monthly dividend</dt><dd id="out-net-monthly-row">—</dd></div>
+          <div class="row sub"><dt>Net daily dividend (365-day basis)</dt><dd id="out-net-daily-row">—</dd></div>
+          <div class="row sub"><dt>Portfolio value</dt><dd id="out-investment">—</dd></div>
+          <div class="row sub"><dt>Pre-tax dividend yield</dt><dd id="out-yield-pre">—</dd></div>
+          <div class="row"><dt>After-tax effective yield</dt><dd id="out-yield-net">—</dd></div>
+          <div class="row sub"><dt>Tax drag on yield</dt><dd id="out-tax-drag">—</dd></div>
+        </dl>
+
+        <div class="res-head"><span class="step">7</span>Payment Schedule by Frequency</div>
+        <div class="table-wrap" id="freq-body"></div>
+        <p class="table-note">Each row applies your tax rate to the annual dividend and splits the result by the number of payments a year.</p>
+
+        <div class="res-head"><span class="step">8</span>Target Monthly Income — Reverse</div>
+        <div class="target-grid">
+          <div class="target-card">
+            <p class="tc-label">After-tax annual needed</p>
+            <p class="tc-big" id="out-target-annual-net">—</p>
+            <p class="tc-note" id="out-target-annual-net-note">Target monthly × 12</p>
+          </div>
+          <div class="target-card">
+            <p class="tc-label">Pre-tax annual needed</p>
+            <p class="tc-big" id="out-target-annual-pre">—</p>
+            <p class="tc-note">After-tax needed ÷ (1 − tax rate)</p>
+          </div>
+        </div>
+        <dl class="rows stack-gap">
+          <div class="row"><dt>Target after-tax monthly dividend</dt><dd id="out-target-monthly">—</dd></div>
+          <div class="row"><dt>Portfolio value needed at your after-tax yield</dt><dd id="out-target-investment">—</dd></div>
+        </dl>
+        <p class="table-note" id="out-target-note"></p>
+
+        <div class="res-head"><span class="step">9</span>Formula used</div>
+        <div class="formula-box" id="formula-box">
+          <p><code>Tax withheld = Annual dividend × Tax rate</code></p>
+          <p><code>After-tax annual = Annual dividend × (1 − Tax rate)</code></p>
+          <p><code>After-tax yield = After-tax annual ÷ Portfolio value × 100</code></p>
+          <p><code>Capital for target = Target monthly × 12 ÷ After-tax yield (decimal)</code></p>
+        </div>
+
+        <div class="cta-inline">
+          <div>
+            <p class="kicker">Track your real dividends in Excel</p>
+            <p class="title">Dividend &amp; ETF Monthly Income Tracker + DRIP Simulator — $19</p>
+            <p class="desc">40 holdings · 200-row dividend log · monthly calendar · 30-year DRIP simulator — or get it in Bundle A ($39, list $53).</p>
+          </div>
+          <a class="btn btn-gold" href="https://yunhahi.gumroad.com/l/dividend-etf-monthly-income-tracker" target="_blank" rel="noopener noreferrer">View the tracker →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ PRODUCTS / CTA ============================ -->
+    <section class="section" id="tools" aria-labelledby="tools-title">
+      <h2 id="tools-title">Want this in Excel &amp; Google Sheets?</h2>
+      <p class="section-sub">The spreadsheet versions keep the full record — every holding, every dividend payment, its tax rate and the after-tax amount — in one workbook you can edit and print.</p>
+      <div class="products">
+        <article class="product">
+          <span class="pill">Single workbook · $19</span>
+          <h3>Dividend &amp; ETF Monthly Income Tracker + DRIP Simulator</h3>
+          <p class="price">$19</p>
+          <p class="desc">Six sheets: Guide, Dashboard, Holdings (40 rows), Dividend_Log (200 rows), Monthly_Calendar and DRIP_Simulator — 9 sample holdings and 14 log entries already filled in.</p>
+          <ul>
+            <li>40 holdings with a Jan–Dec payout schedule</li>
+            <li>200-row dividend log with net amount &amp; tax rate</li>
+            <li>Monthly expected vs. actual calendar</li>
+            <li>DRIP simulator: 5/10/15/20/30-year DRIP ON vs OFF</li>
+            <li>Excel &amp; Google Sheets compatible, no macros</li>
+          </ul>
+          <a class="btn" href="https://yunhahi.gumroad.com/l/dividend-etf-monthly-income-tracker" target="_blank" rel="noopener noreferrer">View the tracker →</a>
+        </article>
+
+        <article class="product featured">
+          <span class="pill">Best value · Bundle A</span>
+          <h3>All-in-One Trading &amp; Investing Suite — Crypto, Stock &amp; Dividend Trackers</h3>
+          <p class="price">$39 <s>$53</s><span class="save">Save $14 · −26%</span></p>
+          <p class="desc">Three templates in one bundle: crypto futures journal &amp; vault risk manager, stock trading journal &amp; position size calculator, and dividend / ETF income tracker.</p>
+          <ul>
+            <li>Crypto Futures Trading Journal &amp; Vault Risk Manager ($15)</li>
+            <li>Stock Trading Journal &amp; Position Size Risk Calculator ($19)</li>
+            <li>Dividend &amp; ETF Monthly Income Tracker + DRIP Simulator ($19)</li>
+            <li>Excel &amp; Google Sheets compatible, no macros</li>
+          </ul>
+          <a class="btn btn-gold" href="https://yunhahi.gumroad.com/l/all-in-one-trading-investing-suite" target="_blank" rel="noopener noreferrer">Get Bundle A — $39 →</a>
+        </article>
+
+        <article class="product">
+          <span class="pill">Free web tool</span>
+          <h3>Free Dividend DRIP Compound Calculator</h3>
+          <p class="price">$0</p>
+          <p class="desc">See how reinvested dividends compound over time — reinvest vs take the cash, side by side, with a year-by-year projection and chart.</p>
+          <ul>
+            <li>Same style, same browser-only calculator</li>
+            <li>Works offline, no sign-up</li>
+            <li>On yunhahihu-creator.github.io</li>
+          </ul>
+          <a class="btn" href="https://yunhahihu-creator.github.io/dividend-drip-calculator.html">Open the DRIP calculator →</a>
+        </article>
+
+        <article class="product">
+          <span class="pill">Free web tool</span>
+          <h3>Free Stock Average-Down Calculator</h3>
+          <p class="price">$0</p>
+          <p class="desc">Lower your average cost with up to three buys, or work backwards from a target average cost to see how many shares to buy.</p>
+          <ul>
+            <li>Same style, same browser-only calculator</li>
+            <li>Works offline, no sign-up</li>
+            <li>On yunhahihu-creator.github.io</li>
+          </ul>
+          <a class="btn" href="https://yunhahihu-creator.github.io/stock-average-down-calculator.html">Open the average-down calculator →</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================ FAQ ============================ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Dividend tax calculator — FAQ</h2>
+      <p class="section-sub">How the after-tax dividend, the tax presets and the target monthly income are calculated here.</p>
+      <div class="faq">
+        <details open>
+          <summary>How is the after-tax dividend calculated?</summary>
+          <p class="answer"><code>Tax withheld = annual dividend × tax rate</code>. <code>After-tax annual dividend = annual dividend × (1 − tax rate)</code>. The after-tax monthly and daily figures divide that annual amount by 12 and 365, and each payment divides it by the number of payments per year (12 monthly, 4 quarterly, 2 semiannual or 1 annual). <code>After-tax effective yield = after-tax annual dividend ÷ portfolio value × 100</code>. Payment frequency changes the size of each payment, not the annual total.</p>
+        </details>
+        <details>
+          <summary>What dividend tax rate should I use — US 15% or Korea 15.4%?</summary>
+          <p class="answer">The presets are common withholding rates. <strong>US 15%</strong> is the treaty rate commonly applied to US-source dividends for Korean residents, usually via a W-8BEN form. <strong>Korea 15.4%</strong> is 14% income tax plus 1.4% local income tax on domestic dividends. Your actual rate depends on the account type (a tax-advantaged account may be 0%), the country of the payer, the treaty and comprehensive-income rules, and foreign tax credits are not modeled here. Any rate can be typed directly into the tax field.</p>
+        </details>
+        <details>
+          <summary>How much do I need to receive $X a month after tax?</summary>
+          <p class="answer">Target monthly income × 12 gives the after-tax annual dividend you need. Divide that by your after-tax dividend yield to get the portfolio value required. For example, at a 3.825% after-tax yield (a 4.5% yield with 15% tax), $500 a month after tax ($6,000 a year) needs about <strong>$156,863</strong> of capital. Pre-tax annual dividend needed = after-tax annual dividend ÷ (1 − tax rate).</p>
+        </details>
+      </div>
+    </section>
+
+    <p class="disclaimer"><strong>Disclaimer:</strong> For educational &amp; planning purposes only. Results apply the single tax rate you enter — account types, treaties, local surtaxes, comprehensive-income rules and foreign tax credits are not modeled, and actual withholding depends on your broker and country. Nothing on this page is financial, tax or investment advice.</p>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© <span id="year">2026</span> Ledger &amp; Edge · Free tools &amp; spreadsheets</span>
+      <span><a href="https://yunhahihu-creator.github.io/crypto-liquidation-calculator.html">Free Crypto Liquidation Calculator</a> · <a href="https://yunhahihu-creator.github.io/stock-average-down-calculator.html">Free Stock Average-Down Calculator</a> · <a href="https://yunhahi.gumroad.com/" target="_blank" rel="noopener noreferrer">Ledger &amp; Edge on Gumroad →</a></span>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* CALC_START */
+    function xlRound(value, digits) {
+      if (typeof value !== 'number' || !isFinite(value)) return NaN;
+      var d = digits || 0;
+      var sign = value < 0 ? -1 : 1;
+      var abs = Math.abs(value);
+      var scaled = Number(abs.toPrecision(15) + 'e' + d);
+      if (!isFinite(scaled)) return NaN;
+      var rounded = Number(Math.round(scaled) + 'e-' + d);
+      return sign * rounded;
+    }
+
+    function numOrNull(v) {
+      if (v === null || v === undefined) return null;
+      if (typeof v === 'string') {
+        v = v.replace(/[,\s$%]/g, '');
+        if (v === '') return null;
+      }
+      var n = typeof v === 'number' ? v : Number(v);
+      return isFinite(n) ? n : null;
+    }
+
+    function clampNum(v, lo, hi) {
+      if (v < lo) return lo;
+      if (v > hi) return hi;
+      return v;
+    }
+
+    var FREQ_LABELS = { 12: 'Monthly', 4: 'Quarterly', 2: 'Semiannual', 1: 'Annual' };
+
+    // Dividend tax / after-tax income calculator.
+    // raw: { mode: 'annual'|'yield', investment, annualDividend, yieldPct, taxPct,
+    //        frequency: 12|4|2|1, targetMonthly }
+    function computeDividendTax(raw) {
+      raw = raw || {};
+      var mode = raw.mode === 'yield' ? 'yield' : 'annual';
+
+      var investment = numOrNull(raw.investment);
+      if (investment === null || investment < 0) investment = 0;
+
+      var taxPct = numOrNull(raw.taxPct);
+      if (taxPct === null) taxPct = 15;
+      taxPct = clampNum(taxPct, 0, 100);
+      var tax = taxPct / 100;
+
+      var freqRaw = numOrNull(raw.frequency);
+      var freq = (freqRaw === 12 || freqRaw === 4 || freqRaw === 2 || freqRaw === 1) ? freqRaw : 4;
+
+      var annual = 0;
+      var yieldPct = 0;
+      if (mode === 'annual') {
+        annual = numOrNull(raw.annualDividend);
+        if (annual === null || annual < 0) annual = 0;
+        if (investment > 0) yieldPct = annual / investment * 100;
+      } else {
+        var y = numOrNull(raw.yieldPct);
+        if (y === null) y = 0;
+        y = clampNum(y, 0, 100);
+        yieldPct = y;
+        annual = investment * y / 100;
+      }
+
+      var annualPre = annual;
+      var annualTax = annual * tax;
+      var annualNet = annual * (1 - tax);
+
+      var byFrequency = [];
+      var freqs = [12, 4, 2, 1];
+      var i, f;
+      for (i = 0; i < freqs.length; i++) {
+        f = freqs[i];
+        byFrequency.push({
+          frequency: f,
+          label: FREQ_LABELS[f],
+          pre: xlRound(annualPre / f, 2),
+          tax: xlRound(annualTax / f, 2),
+          net: xlRound(annualNet / f, 2)
+        });
+      }
+
+      var target = null;
+      var tMonthly = numOrNull(raw.targetMonthly);
+      if (tMonthly !== null && tMonthly > 0) {
+        var tAnnualNet = tMonthly * 12;
+        var tAnnualPre = tax < 1 ? tAnnualNet / (1 - tax) : null;
+        var netYield = investment > 0 ? annualNet / investment : 0;
+        var required = netYield > 0 ? tAnnualNet / netYield : null;
+        target = {
+          monthly: xlRound(tMonthly, 2),
+          annualNet: xlRound(tAnnualNet, 2),
+          annualPre: tAnnualPre === null ? null : xlRound(tAnnualPre, 2),
+          requiredInvestment: required === null ? null : xlRound(required, 2)
+        };
+      }
+
+      return {
+        ok: annual > 0,
+        mode: mode,
+        investment: xlRound(investment, 2),
+        taxPct: taxPct,
+        frequency: freq,
+        annualPre: xlRound(annualPre, 2),
+        annualTax: xlRound(annualTax, 2),
+        annualNet: xlRound(annualNet, 2),
+        monthlyPre: xlRound(annualPre / 12, 2),
+        monthlyTax: xlRound(annualTax / 12, 2),
+        monthlyNet: xlRound(annualNet / 12, 2),
+        dailyPre: xlRound(annualPre / 365, 2),
+        dailyTax: xlRound(annualTax / 365, 2),
+        dailyNet: xlRound(annualNet / 365, 2),
+        perPeriodPre: xlRound(annualPre / freq, 2),
+        perPeriodTax: xlRound(annualTax / freq, 2),
+        perPeriodNet: xlRound(annualNet / freq, 2),
+        yieldPrePct: investment > 0 ? xlRound(yieldPct, 2) : null,
+        yieldNetPct: investment > 0 ? xlRound(annualNet / investment * 100, 2) : null,
+        taxDragPct: investment > 0 ? xlRound((annualPre - annualNet) / investment * 100, 2) : null,
+        byFrequency: byFrequency,
+        target: target
+      };
+    }
+    /* CALC_END */
+
+    function isNum(v) { return typeof v === 'number' && isFinite(v); }
+    function fmtUsd(v) {
+      if (!isNum(v)) return '—';
+      var sign = v < 0 ? '-' : '';
+      return sign + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtPct2(v) {
+      if (!isNum(v)) return '—';
+      return v.toFixed(2) + '%';
+    }
+    function fmtRate(v) {
+      if (!isNum(v)) return '—';
+      return v.toLocaleString('en-US', { maximumFractionDigits: 2 }) + '%';
+    }
+    function freqWord(f) {
+      return FREQ_LABELS[f] || 'Quarterly';
+    }
+
+    /* ---------- state ---------- */
+    var state = { mode: 'annual' };
+
+    var el = {
+      investment: document.getElementById('investment'),
+      annualDividend: document.getElementById('annualDividend'),
+      yieldPct: document.getElementById('yieldPct'),
+      taxRate: document.getElementById('taxRate'),
+      frequency: document.getElementById('frequency'),
+      targetMonthly: document.getElementById('targetMonthly')
+    };
+    var btnAnnual = document.getElementById('mode-annual');
+    var btnYield = document.getElementById('mode-yield');
+    var fieldAnnual = document.getElementById('field-annual');
+    var fieldYield = document.getElementById('field-yield');
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+
+    var out = {
+      badgeYield: document.getElementById('badge-yield'),
+      badgeYieldVal: document.getElementById('badge-yield-value'),
+      badgeTaxVal: document.getElementById('badge-tax-value'),
+      badgeFreqVal: document.getElementById('badge-freq-value'),
+      verdict: document.getElementById('out-verdict'),
+      netAnnual: document.getElementById('out-net-annual'),
+      netYieldPct: document.getElementById('out-net-yield-pct'),
+      netNote: document.getElementById('out-net-note'),
+      preAnnual: document.getElementById('out-pre-annual'),
+      preMonthly: document.getElementById('out-pre-monthly'),
+      preDaily: document.getElementById('out-pre-daily'),
+      prePeriod: document.getElementById('out-pre-period'),
+      prePeriodLabel: document.getElementById('out-pre-period-label'),
+      netAnnualCard: document.getElementById('out-net-annual-card'),
+      netMonthlyCard: document.getElementById('out-net-monthly-card'),
+      netDailyCard: document.getElementById('out-net-daily-card'),
+      netPeriod: document.getElementById('out-net-period'),
+      netPeriodLabel: document.getElementById('out-net-period-label'),
+      annual: document.getElementById('out-annual'),
+      tax: document.getElementById('out-tax'),
+      netAnnualRow: document.getElementById('out-net-annual-row'),
+      netMonthlyRow: document.getElementById('out-net-monthly-row'),
+      netDailyRow: document.getElementById('out-net-daily-row'),
+      investment: document.getElementById('out-investment'),
+      yieldPre: document.getElementById('out-yield-pre'),
+      yieldNet: document.getElementById('out-yield-net'),
+      taxDrag: document.getElementById('out-tax-drag'),
+      freqBody: document.getElementById('freq-body'),
+      targetMonthly: document.getElementById('out-target-monthly'),
+      targetAnnualNet: document.getElementById('out-target-annual-net'),
+      targetAnnualPre: document.getElementById('out-target-annual-pre'),
+      targetInvestment: document.getElementById('out-target-investment'),
+      targetNote: document.getElementById('out-target-note')
+    };
+
+    function setBadge(box, tone) {
+      box.classList.remove('pass', 'danger', 'gold');
+      if (tone) box.classList.add(tone);
+    }
+
+    function readInputs() {
+      return {
+        mode: state.mode,
+        investment: el.investment.value,
+        annualDividend: el.annualDividend.value,
+        yieldPct: el.yieldPct.value,
+        taxPct: el.taxRate.value,
+        frequency: el.frequency.value,
+        targetMonthly: el.targetMonthly.value
+      };
+    }
+
+    function buildFreqTable(res) {
+      var html = '<table class="data"><thead><tr><th>Frequency</th><th>Payments / yr</th><th>Pre-tax per payment</th><th>Tax per payment</th><th>After-tax per payment</th></tr></thead><tbody>';
+      res.byFrequency.forEach(function (r) {
+        var cls = r.frequency === res.frequency ? ' class="total-row"' : '';
+        html += '<tr' + cls + '><td>' + r.label + '</td><td>' + r.frequency + '</td><td>' + fmtUsd(r.pre) + '</td><td>' + fmtUsd(r.tax) + '</td><td>' + fmtUsd(r.net) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      out.freqBody.innerHTML = html;
+    }
+
+    function syncChips() {
+      var rate = numOrNull(el.taxRate.value);
+      chips.forEach(function (c) {
+        var cr = Number(c.getAttribute('data-rate'));
+        var on = rate !== null && Math.abs(rate - cr) < 1e-9;
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    function update() {
+      var res = computeDividendTax(readInputs());
+      syncChips();
+
+      out.badgeYieldVal.textContent = isNum(res.yieldNetPct) ? fmtPct2(res.yieldNetPct) : '—';
+      out.badgeTaxVal.textContent = fmtRate(res.taxPct);
+      out.badgeFreqVal.textContent = freqWord(res.frequency);
+      setBadge(out.badgeYield, isNum(res.yieldNetPct) ? 'gold' : null);
+      setBadge(out.badgeTax, res.taxPct > 0 ? null : 'pass');
+
+      if (!res.ok) {
+        out.verdict.textContent = 'Enter an annual dividend — or a portfolio value and dividend yield — to see your after-tax income.';
+        out.verdict.className = 'verdict muted';
+      } else if (res.taxPct <= 0) {
+        out.verdict.textContent = 'No tax withheld at 0% — you keep the full ' + fmtUsd(res.annualPre) + ', ' + fmtUsd(res.monthlyNet) + ' a month.';
+        out.verdict.className = 'verdict';
+      } else {
+        out.verdict.textContent = 'On ' + fmtUsd(res.annualPre) + ' a year, ' + fmtUsd(res.annualTax) + ' is withheld and you keep ' + fmtUsd(res.annualNet) + ' — ' + fmtUsd(res.monthlyNet) + ' a month after tax.';
+        out.verdict.className = 'verdict';
+      }
+
+      out.netAnnual.textContent = fmtUsd(res.annualNet);
+      out.netYieldPct.textContent = isNum(res.yieldNetPct) ? fmtPct2(res.yieldNetPct) + ' net yield' : 'n/a';
+      out.netNote.textContent = 'Pre-tax ' + fmtUsd(res.annualPre) + ' · Withheld ' + fmtUsd(res.annualTax) + ' (' + fmtRate(res.taxPct) + ')' + (isNum(res.yieldNetPct) ? ' · Gross yield ' + fmtPct2(res.yieldPrePct) : ' · enter a portfolio value for yield');
+
+      out.preAnnual.textContent = fmtUsd(res.annualPre);
+      out.preMonthly.textContent = fmtUsd(res.monthlyPre);
+      out.preDaily.textContent = fmtUsd(res.dailyPre);
+      out.prePeriod.textContent = fmtUsd(res.perPeriodPre);
+      out.prePeriodLabel.textContent = freqWord(res.frequency) + ' payment';
+      out.netAnnualCard.textContent = fmtUsd(res.annualNet);
+      out.netMonthlyCard.textContent = fmtUsd(res.monthlyNet);
+      out.netDailyCard.textContent = fmtUsd(res.dailyNet);
+      out.netPeriod.textContent = fmtUsd(res.perPeriodNet);
+      out.netPeriodLabel.textContent = freqWord(res.frequency) + ' payment';
+
+      out.annual.textContent = fmtUsd(res.annualPre);
+      out.tax.textContent = fmtUsd(res.annualTax) + ' (' + fmtRate(res.taxPct) + ')';
+      out.netAnnualRow.textContent = fmtUsd(res.annualNet);
+      out.netMonthlyRow.textContent = fmtUsd(res.monthlyNet);
+      out.netDailyRow.textContent = fmtUsd(res.dailyNet);
+      out.investment.textContent = fmtUsd(res.investment);
+      out.yieldPre.textContent = isNum(res.yieldPrePct) ? fmtPct2(res.yieldPrePct) : '—';
+      out.yieldNet.textContent = isNum(res.yieldNetPct) ? fmtPct2(res.yieldNetPct) : '—';
+      out.taxDrag.textContent = isNum(res.taxDragPct) ? fmtPct2(res.taxDragPct) + ' pp' : '—';
+
+      buildFreqTable(res);
+
+      if (res.target) {
+        out.targetMonthly.textContent = fmtUsd(res.target.monthly);
+        out.targetAnnualNet.textContent = fmtUsd(res.target.annualNet);
+        out.targetAnnualPre.textContent = res.target.annualPre === null ? '—' : fmtUsd(res.target.annualPre);
+        if (isNum(res.target.requiredInvestment)) {
+          out.targetInvestment.textContent = fmtUsd(res.target.requiredInvestment);
+          out.targetNote.textContent = 'At your ' + fmtPct2(res.yieldNetPct) + ' after-tax yield, ' + fmtUsd(res.target.monthly) + ' a month after tax (' + fmtUsd(res.target.annualNet) + ' a year) needs about ' + fmtUsd(res.target.requiredInvestment) + ' of capital.';
+        } else {
+          out.targetInvestment.textContent = '—';
+          out.targetNote.textContent = 'Set an annual dividend (or yield) and a portfolio value above to calculate the capital needed for this monthly target.';
+        }
+      } else {
+        out.targetMonthly.textContent = '—';
+        out.targetAnnualNet.textContent = '—';
+        out.targetAnnualPre.textContent = '—';
+        out.targetInvestment.textContent = '—';
+        out.targetNote.textContent = 'Enter a target after-tax monthly dividend above to calculate the capital needed.';
+      }
+
+      return res;
+    }
+
+    function setMode(v) {
+      state.mode = (v === 'yield') ? 'yield' : 'annual';
+      btnAnnual.setAttribute('aria-checked', state.mode === 'annual' ? 'true' : 'false');
+      btnYield.setAttribute('aria-checked', state.mode === 'yield' ? 'true' : 'false');
+      fieldAnnual.hidden = state.mode !== 'annual';
+      fieldYield.hidden = state.mode !== 'yield';
+      update();
+    }
+
+    /* ---------- events ---------- */
+    [el.investment, el.annualDividend, el.yieldPct, el.taxRate, el.targetMonthly].forEach(function (input) {
+      input.addEventListener('input', update);
+      input.addEventListener('change', update);
+    });
+    el.frequency.addEventListener('change', update);
+
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        el.taxRate.value = c.getAttribute('data-rate');
+        update();
+      });
+    });
+
+    btnAnnual.addEventListener('click', function () { setMode('annual'); });
+    btnYield.addEventListener('click', function () { setMode('yield'); });
+    [btnAnnual, btnYield].forEach(function (b) {
+      b.addEventListener('keydown', function (ev) {
+        if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+          ev.preventDefault();
+          setMode(state.mode === 'annual' ? 'yield' : 'annual');
+          (state.mode === 'annual' ? btnAnnual : btnYield).focus();
+        }
+      });
+    });
+
+    var yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+    window.LedgerEdgeDividendTax = {
+      computeDividendTax: computeDividendTax,
+      xlRound: xlRound,
+      update: update,
+      setMode: setMode
+    };
+
+    update();
+  })();
+  </script>
+</body>
+</html>

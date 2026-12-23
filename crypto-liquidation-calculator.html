@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Crypto Liquidation Price Calculator — Long &amp; Short, Isolated &amp; Cross | Ledger &amp; Edge</title>
+  <meta name="description" content="Free crypto futures liquidation calculator: enter entry price, leverage and margin to get the estimated liquidation price for isolated or cross margin, distance from entry, fee-adjusted break-even price and ROE at −5% to +10%. No sign-up, works offline." />
+  <link rel="canonical" href="https://yunhahihu-creator.github.io/crypto-liquidation-calculator.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ledger &amp; Edge" />
+  <meta property="og:title" content="Free Crypto Liquidation Price Calculator — Isolated &amp; Cross Margin" />
+  <meta property="og:description" content="Enter entry price, leverage and margin to see the estimated liquidation price for a long or short, the distance from entry, your fee-adjusted break-even price and ROE at −5% to +10%." />
+  <meta property="og:url" content="https://yunhahihu-creator.github.io/crypto-liquidation-calculator.html" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Free Crypto Liquidation Price Calculator — Isolated &amp; Cross" />
+  <meta name="twitter:description" content="Liquidation price, distance from entry, break-even price and ROE simulation for long and short futures — isolated or cross margin. No sign-up, works offline." />
+  <meta name="theme-color" content="#0f172a" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Crypto Liquidation Price Calculator — Long & Short, Isolated & Cross",
+        "url": "https://yunhahihu-creator.github.io/crypto-liquidation-calculator.html",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Works offline in any modern browser",
+        "description": "Free calculator that estimates the liquidation price of a crypto futures position for long and short trades in isolated or cross margin, with distance from entry, a fee-adjusted break-even price and a ROE table at −5%, −2%, +2%, +5% and +10%.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": { "@type": "Organization", "name": "Ledger & Edge" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How is the crypto liquidation price calculated?",
+            "acceptedAnswer": { "@type": "Answer", "text": "This calculator uses the maintenance-margin formula with the opening fee deducted from equity. Isolated long: Entry x (1 - 1 / Leverage + Fee) / (1 - MMR). Isolated short: Entry x (1 + 1 / Leverage - Fee) / (1 + MMR). Cross margin replaces 1 / Leverage with Wallet balance / Position notional: long Entry x (1 - Wallet / Notional + Fee) / (1 - MMR), short Entry x (1 + Wallet / Notional - Fee) / (1 + MMR). MMR is the maintenance margin rate and Fee is the opening trading fee. Liquidation is the price where equity falls to the maintenance margin: for a long, margin - opening fee + quantity x (price - entry) = quantity x price x MMR (reversed for a short)." }
+          },
+          {
+            "@type": "Question",
+            "name": "What maintenance margin rate and trading fee should I enter?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The defaults are a 0.5% maintenance margin rate and a 0.05% opening taker fee, which match common BTC and ETH USDT-margined tiers under 50,000 USDT. Exchanges publish tiered maintenance margin rates that rise with position size, and maker and taker fees differ by account, so edit both fields to match your exchange and tier. Funding payments and the liquidation fee itself are not modeled." }
+          },
+          {
+            "@type": "Question",
+            "name": "What does the ROE simulation table show?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The table re-prices your position at -5%, -2%, +2%, +5% and +10% from the entry price. PnL is the price change times position quantity in the trade direction (a long gains when price rises, a short gains when price falls). ROE is that PnL divided by the initial margin, so at 10x leverage a 5% price move is a 50% gain or loss on margin. Rows where the simulated price is at or past the estimated liquidation price are marked Liquidated. ROE is shown before fees." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+
+    :root {
+      --bg: #0f172a;
+      --bg-deep: #0b1220;
+      --panel: #1e293b;
+      --panel-2: #172338;
+      --line: #334155;
+      --line-soft: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --muted-2: #cbd5e1;
+      --gold: #eab308;
+      --gold-2: #facc15;
+      --gold-ink: #0f172a;
+      --input-bg: #fef3c7;
+      --input-text: #0f172a;
+      --ok: #4ade80;
+      --danger: #f87171;
+      --warn: #fb923c;
+      --neutral: #94a3b8;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(1100px 560px at 50% -220px, #1e293b 0%, #0f172a 58%, #0b1220 100%) #0b1220;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: var(--gold-2); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    /* header */
+    .site-header { border-bottom: 1px solid var(--line-soft); background: rgba(15, 23, 42, 0.72); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; letter-spacing: -0.01em; font-size: 18px; }
+    .brand svg { width: 28px; height: 28px; display: block; }
+    .brand .amp { color: var(--gold); }
+    .header-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(234, 179, 8, 0.4); background: rgba(234, 179, 8, 0.08); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+    .header-nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .header-nav a { font-size: 12.5px; font-weight: 700; color: var(--muted-2); text-decoration: none; }
+    .header-nav a:hover { color: var(--gold-2); }
+
+    /* hero */
+    .hero { padding: 38px 0 18px; }
+    .eyebrow { margin: 0 0 10px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+    h1 { margin: 0 0 12px; font-size: clamp(28px, 4.4vw, 42px); line-height: 1.12; letter-spacing: -0.025em; font-weight: 800; }
+    h1 .accent { color: var(--gold); }
+    .hero p.sub { margin: 0; color: var(--muted); font-size: 16px; max-width: 780px; }
+
+    /* calculator layout */
+    .calc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: 20px; align-items: start; margin-top: 16px; }
+    .panel { background: linear-gradient(180deg, #1e293b 0%, #182338 100%); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); min-width: 0; }
+    .group + .group { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+    .group-title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 14px; font-weight: 800; letter-spacing: 0.01em; color: var(--gold-2); }
+    .group-title .step { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.12); color: var(--gold-2); font-size: 12px; font-weight: 800; flex: none; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid2 + .grid2 { margin-top: 12px; }
+    .field { min-width: 0; }
+    .field label, .field .label { display: block; font-size: 12px; font-weight: 700; color: var(--muted-2); margin-bottom: 4px; letter-spacing: 0.01em; }
+    .field .hint { display: block; margin-top: 5px; font-size: 11.5px; color: var(--muted); }
+    .field input[type="number"], .field input[type="text"] {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--input-text);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 15.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-family: inherit;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+    .field input[type="number"]::-webkit-outer-spin-button,
+    .field input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .field input:focus { outline: none; border-color: var(--gold-2); box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.32); }
+    .field input::placeholder { color: rgba(15, 23, 42, 0.42); font-weight: 600; }
+
+    /* period slider */
+    .range-field { margin-top: 12px; }
+    .range-row { display: flex; align-items: center; gap: 12px; }
+    .range-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--gold); height: 28px; cursor: pointer; }
+    .range-row input[type="number"] { width: 84px; flex: none; text-align: center; }
+
+    /* DRIP toggle */
+    .toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .toggle-btn { appearance: none; text-align: left; cursor: pointer; font: inherit; padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--line); background: #0f172a; color: var(--muted-2); display: flex; flex-direction: column; gap: 2px; }
+    .toggle-btn strong { font-size: 14px; font-weight: 800; letter-spacing: 0.02em; }
+    .toggle-btn span { font-size: 11.5px; color: var(--muted); }
+    .toggle-btn:hover { border-color: rgba(234, 179, 8, 0.5); }
+    .toggle-btn[aria-checked="true"] { border-color: var(--gold); background: linear-gradient(180deg, rgba(234, 179, 8, 0.18), rgba(234, 179, 8, 0.07)); color: var(--gold-2); }
+    .toggle-btn[aria-checked="true"] span { color: var(--muted-2); }
+    .toggle-btn:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+    .debt-note { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+
+    /* results */
+    .results { position: sticky; top: 14px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--neutral); background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.26); white-space: nowrap; }
+    .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+    .badge .b-label { opacity: 0.78; font-weight: 600; }
+    .badge strong { font-weight: 800; letter-spacing: 0.02em; }
+    .badge.pass { color: #4ade80; background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.38); }
+    .badge.danger { color: #f87171; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); }
+    .badge.gold { color: var(--gold-2); background: rgba(234, 179, 8, 0.14); border-color: rgba(234, 179, 8, 0.45); }
+
+    .verdict { margin: 0 0 14px; padding: 11px 14px; border: 1px solid rgba(234, 179, 8, 0.42); border-radius: 12px; background: linear-gradient(90deg, rgba(234, 179, 8, 0.14), rgba(234, 179, 8, 0.05)); color: var(--gold-2); font-size: 14.5px; font-weight: 800; line-height: 1.45; }
+    .verdict.muted { color: var(--muted); font-weight: 700; background: rgba(148, 163, 184, 0.07); border-color: var(--line); }
+
+    /* DRIP effect highlight */
+    .drip-highlight { margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(234, 179, 8, 0.5); background: linear-gradient(120deg, rgba(234, 179, 8, 0.16), rgba(234, 179, 8, 0.04)); }
+    .drip-highlight .hl-kicker { margin: 0 0 4px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+    .drip-highlight .hl-big { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-family: var(--mono); font-size: clamp(26px, 4.2vw, 36px); font-weight: 800; color: var(--gold-2); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .drip-highlight .hl-pct { font-size: 0.55em; padding: 3px 9px; border-radius: 999px; background: rgba(234, 179, 8, 0.2); border: 1px solid rgba(234, 179, 8, 0.5); white-space: nowrap; }
+    .drip-highlight .hl-note { margin: 6px 0 0; font-size: 12px; color: var(--muted-2); }
+
+    .res-head { display: flex; align-items: center; gap: 9px; margin: 16px 0 6px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .res-head:first-of-type { margin-top: 0; }
+    .res-head .step { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.12); color: var(--gold-2); font-size: 11px; font-weight: 800; flex: none; }
+    .rows { margin: 0; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 2px; border-bottom: 1px solid var(--line-soft); }
+    .row:last-child { border-bottom: 0; }
+    .row dt { margin: 0; color: var(--muted-2); font-size: 13.5px; font-weight: 600; }
+    .row dd { margin: 0; font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .row.sub dd { font-size: 14px; color: var(--muted); }
+
+    /* DRIP ON / OFF cards */
+    .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+    .plan-card { border: 1px solid var(--line); border-radius: 14px; background: #0f172a; padding: 14px; min-width: 0; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+    .plan-card.selected { border-color: rgba(234, 179, 8, 0.75); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.25); background: #101c33; }
+    .plan-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .plan-name { font-size: 14px; font-weight: 800; color: var(--gold-2); }
+    .plan-rule { font-size: 11px; color: var(--muted); }
+    .plan-big { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; font-family: var(--mono); font-size: clamp(19px, 2.1vw, 25px); font-weight: 800; line-height: 1.15; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .plan-duration { margin: 2px 0 8px; font-size: 12px; color: var(--muted); }
+    .plan-rows { margin: 0; padding: 8px 0 0; border-top: 1px solid var(--line-soft); }
+    .plan-rows div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 3px 0; }
+    .plan-rows dt { margin: 0; font-size: 12px; color: var(--muted); }
+    .plan-rows dd { margin: 0; font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* chart */
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 2px 0 6px; font-size: 12px; color: var(--muted-2); font-weight: 600; }
+    .chart-legend .sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--gold); vertical-align: middle; margin-right: 6px; }
+    .chart-legend .sw.off { border-top: 3px dashed var(--muted); }
+    .chart-wrap { border: 1px solid var(--line); border-radius: 12px; background: #0b1426; padding: 8px 6px 2px; }
+    .chart-wrap svg { display: block; width: 100%; height: auto; }
+
+    /* tables */
+    .table-wrap { margin-top: 10px; max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+    table.data { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+    table.data th, table.data td { padding: 6px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line-soft); }
+    table.data th:first-child, table.data td:first-child { text-align: left; }
+    table.data thead th { position: sticky; top: 0; background: #111c30; color: var(--muted); font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+    table.data td { font-family: var(--mono); color: var(--muted-2); }
+    table.data tbody tr:last-child td { border-bottom: 0; }
+    table.data td:first-child { font-family: inherit; font-weight: 700; color: var(--muted); }
+    table.data tr.total-row td { color: var(--gold-2); font-weight: 800; background: rgba(234, 179, 8, 0.07); }
+    .table-note { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); }
+    details.sched { margin-top: 10px; border-top: 1px dashed var(--line-soft); padding-top: 10px; }
+    details.sched summary { cursor: pointer; list-style: none; font-size: 12.5px; font-weight: 700; color: var(--muted-2); display: flex; align-items: center; gap: 6px; }
+    details.sched summary::-webkit-details-marker { display: none; }
+    details.sched summary::before { content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); color: var(--gold-2); font-size: 12px; line-height: 1; flex: none; }
+    details.sched[open] summary::before { content: "–"; }
+    details.sched summary:hover { color: var(--gold-2); }
+
+    /* inline CTA under results */
+    .cta-inline { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: #0f172a; border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .cta-inline .kicker { margin: 0 0 2px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+    .cta-inline .title { margin: 0; font-size: 15px; font-weight: 800; }
+    .cta-inline .desc { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap; border: 1px solid rgba(234, 179, 8, 0.5); color: var(--gold-2); background: rgba(234, 179, 8, 0.08); transition: transform 0.12s ease, background 0.12s ease; }
+    .btn:hover { background: rgba(234, 179, 8, 0.18); transform: translateY(-1px); }
+    .btn-gold { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+    .btn-gold:hover { background: var(--gold-2); }
+
+    /* products */
+    .section { padding-top: 46px; }
+    .section h2 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.02em; font-weight: 800; }
+    .section .section-sub { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+    .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .product { position: relative; display: flex; flex-direction: column; background: linear-gradient(180deg, #1e293b 0%, #182338 100%); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+    .product.featured { border-color: rgba(234, 179, 8, 0.6); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.18), 0 18px 44px rgba(0, 0, 0, 0.32); }
+    .product .pill { display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-2); background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.35); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
+    .product h3 { margin: 0 0 4px; font-size: 17px; line-height: 1.3; font-weight: 800; letter-spacing: -0.01em; }
+    .product .price { margin: 0 0 10px; font-size: 24px; font-weight: 800; font-family: var(--mono); color: var(--gold-2); }
+    .product .price s { color: var(--muted); font-size: 15px; font-weight: 600; margin-left: 6px; }
+    .product .price .save { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-family: inherit; font-size: 11.5px; font-weight: 800; color: #052e16; background: var(--ok); vertical-align: 3px; }
+    .product p.desc { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+    .product ul { margin: 0 0 16px; padding: 0 0 0 18px; color: var(--muted-2); font-size: 13px; }
+    .product ul li { margin-bottom: 4px; }
+    .product .btn { margin-top: auto; width: 100%; }
+
+    /* FAQ */
+    .faq { display: grid; gap: 10px; }
+    .faq details { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 0 18px; }
+    .faq summary { cursor: pointer; list-style: none; padding: 15px 0; font-size: 15.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; color: var(--gold); font-size: 20px; font-weight: 700; line-height: 1; flex: none; }
+    .faq details[open] summary::after { content: "–"; }
+    .faq .answer { padding: 0 0 16px; color: var(--muted); font-size: 14px; margin: 0; }
+    .faq .answer code { font-family: var(--mono); font-size: 12.5px; color: var(--gold-2); background: rgba(234, 179, 8, 0.08); padding: 1px 5px; border-radius: 5px; }
+
+    /* disclaimer + footer */
+    .disclaimer { margin-top: 34px; padding: 16px 18px; border-radius: 14px; border: 1px dashed var(--line); background: rgba(15, 23, 42, 0.55); color: var(--muted); font-size: 12.5px; }
+    .disclaimer strong { color: var(--muted-2); }
+    footer { margin-top: 30px; border-top: 1px solid var(--line-soft); padding: 22px 0 34px; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+    .footer-inner a { color: var(--gold-2); text-decoration: none; }
+    .footer-inner a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .calc-grid { grid-template-columns: minmax(0, 1fr); }
+      .results { position: static; }
+      .products { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .plan-grid { grid-template-columns: 1fr; }
+      .products { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .wrap { padding: 0 14px; }
+      .hero { padding: 26px 0 14px; }
+      .panel { padding: 16px; border-radius: 16px; }
+      .row dd { font-size: 15px; }
+      .grid2 { gap: 9px; }
+      .field label { font-size: 11.5px; }
+      .cta-inline { flex-direction: column; align-items: stretch; }
+      .cta-inline .btn { width: 100%; }
+      .header-tag { display: none; }
+      .header-nav { display: none; }
+      .toggle-btn { padding: 10px 11px; }
+      .row { flex-wrap: wrap; }
+      .row dd { white-space: normal; }
+      .plan-rows div { flex-direction: column; align-items: flex-start; gap: 0; }
+      .plan-rows dd { white-space: normal; }
+    }
+    @media (min-width: 901px) and (max-height: 860px) {
+      .results { position: static; }
+    }
+  
+
+    /* ---- crypto liquidation calculator additions ---- */
+    .stack-gap { margin-top: 12px; }
+    .field input:disabled { opacity: 0.45; cursor: not-allowed; }
+    .field input:disabled + .hint { opacity: 0.6; }
+    .formula-box { margin-top: 8px; border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; background: rgba(15, 23, 42, 0.55); color: var(--muted-2); font-size: 12.5px; line-height: 1.65; }
+    .formula-box p { margin: 0 0 8px; }
+    .formula-box p:last-child { margin-bottom: 0; }
+    .formula-box code { font-family: var(--mono); font-size: 11.5px; color: var(--gold-2); background: rgba(234, 179, 8, 0.08); padding: 1px 5px; border-radius: 5px; white-space: normal; overflow-wrap: anywhere; }
+    .formula-box .now-line { color: var(--gold-2); font-weight: 700; }
+    table.data td.neg { color: #f87171; }
+    table.data td.pos { color: #4ade80; }
+    table.data td.status-liq { color: #f87171; font-weight: 800; font-family: inherit; }
+    table.data td.status-open { color: #4ade80; font-weight: 700; font-family: inherit; }
+    table.data tr.liq-row td { background: rgba(239, 68, 68, 0.08); }
+    .hl-pct { font-size: 0.42em; }
+    @media (max-width: 480px) {
+      .stack-gap { margin-top: 10px; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Ledger &amp; Edge — back to top">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#eab308"/>
+          <path d="M8 21.5l5-5 3.5 3 7-8" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="23.5" cy="11.5" r="1.8" fill="#0f172a"/>
+        </svg>
+        <span>Ledger <span class="amp">&amp;</span> Edge</span>
+      </a>
+      <nav class="header-nav" aria-label="More free tools">
+        <a href="https://yunhahihu-creator.github.io/stock-average-down-calculator.html">Stock Average-Down Calculator</a>
+        <a href="https://yunhahihu-creator.github.io/dividend-tax-calculator.html">Dividend Tax Calculator</a>
+      </nav>
+      <span class="header-tag">Free Tool · No Sign-up</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Free Crypto Futures Liquidation Calculator</p>
+      <h1>Crypto Liquidation Price Calculator — <span class="accent">Isolated &amp; Cross Margin</span></h1>
+      <p class="sub">Enter your entry price, leverage and margin to see the estimated liquidation price for a long or short — isolated or cross margin — how far price can move before liquidation, your fee-adjusted break-even price and ROE at −5%, −2%, +2%, +5% and +10%. Everything is calculated in your browser; nothing is sent anywhere.</p>
+    </section>
+
+    <div class="calc-grid" aria-label="Crypto liquidation calculator">
+      <div class="panel inputs">
+        <div class="group">
+          <h2 class="group-title"><span class="step">1</span>Direction &amp; Margin Mode</h2>
+          <span class="label" id="lbl-side">Position direction</span>
+          <div class="toggle-group" role="radiogroup" aria-labelledby="lbl-side">
+            <button type="button" class="toggle-btn" id="side-long" role="radio" aria-checked="true" data-side="long">
+              <strong>Long</strong>
+              <span>Profit when price rises</span>
+            </button>
+            <button type="button" class="toggle-btn" id="side-short" role="radio" aria-checked="false" data-side="short">
+              <strong>Short</strong>
+              <span>Profit when price falls</span>
+            </button>
+          </div>
+          <span class="label stack-gap" id="lbl-mode">Margin mode</span>
+          <div class="toggle-group" role="radiogroup" aria-labelledby="lbl-mode">
+            <button type="button" class="toggle-btn" id="mode-isolated" role="radio" aria-checked="true" data-mode="isolated">
+              <strong>Isolated</strong>
+              <span>Only this position's margin</span>
+            </button>
+            <button type="button" class="toggle-btn" id="mode-cross" role="radio" aria-checked="false" data-mode="cross">
+              <strong>Cross</strong>
+              <span>Whole wallet backs it</span>
+            </button>
+          </div>
+          <p class="debt-note">Isolated: the position is liquidated when its own margin is gone. Cross: the whole wallet balance backs the position, so liquidation sits further away.</p>
+        </div>
+
+        <div class="group">
+          <h2 class="group-title"><span class="step">2</span>Entry &amp; Leverage</h2>
+          <div class="grid2">
+            <div class="field">
+              <label for="entry">Entry price (USDT)</label>
+              <input type="number" id="entry" inputmode="decimal" step="any" min="0" value="70000" placeholder="70000" autocomplete="off" />
+              <span class="hint">Your fill price for the position</span>
+            </div>
+            <div class="field">
+              <label for="leverage">Leverage (x)</label>
+              <input type="number" id="leverage" inputmode="numeric" step="1" min="1" max="125" value="10" placeholder="10" autocomplete="off" />
+              <span class="hint">1x to 125x</span>
+            </div>
+          </div>
+          <div class="field range-field">
+            <label for="leverage-range">Leverage slider (1–125x)</label>
+            <div class="range-row">
+              <input type="range" id="leverage-range" min="1" max="125" step="1" value="10" aria-label="Leverage slider, 1 to 125 times" />
+            </div>
+            <span class="hint">Drag the slider or type a multiplier above</span>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2 class="group-title"><span class="step">3</span>Position Size</h2>
+          <div class="toggle-group" role="radiogroup" aria-label="Position size input mode">
+            <button type="button" class="toggle-btn" id="size-margin" role="radio" aria-checked="true" data-sizing="margin">
+              <strong>Margin (USDT)</strong>
+              <span>Notional = margin × leverage</span>
+            </button>
+            <button type="button" class="toggle-btn" id="size-notional" role="radio" aria-checked="false" data-sizing="notional">
+              <strong>Position size (USDT)</strong>
+              <span>Notional value of the trade</span>
+            </button>
+          </div>
+          <div class="grid2 stack-gap">
+            <div class="field">
+              <label for="amount" id="amount-label">Margin (USDT)</label>
+              <input type="number" id="amount" inputmode="decimal" step="any" min="0" value="1000" placeholder="1000" autocomplete="off" />
+              <span class="hint" id="amount-hint">Your own margin for this position</span>
+            </div>
+            <div class="field">
+              <label for="wallet">Cross wallet balance (USDT)</label>
+              <input type="number" id="wallet" inputmode="decimal" step="any" min="0" value="5000" placeholder="5000" autocomplete="off" disabled />
+              <span class="hint" id="wallet-hint">Used in Cross mode only</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2 class="group-title"><span class="step">4</span>Fee &amp; Maintenance Margin</h2>
+          <div class="grid2">
+            <div class="field">
+              <label for="mmr">Maintenance margin rate (%)</label>
+              <input type="number" id="mmr" inputmode="decimal" step="any" min="0" max="100" value="0.5" placeholder="0.5" autocomplete="off" />
+              <span class="hint">Exchange tier rate — BTC/ETH often 0.4–0.5%</span>
+            </div>
+            <div class="field">
+              <label for="fee">Trading fee, opening (%)</label>
+              <input type="number" id="fee" inputmode="decimal" step="any" min="0" max="100" value="0.05" placeholder="0.05" autocomplete="off" />
+              <span class="hint">Taker fee deducted from equity at entry</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel results" id="results">
+        <div class="badges" aria-label="Liquidation summary">
+          <span class="badge" id="badge-side-mode"><span class="dot"></span><span class="b-label">Position</span><strong id="badge-side-mode-value">—</strong></span>
+          <span class="badge" id="badge-leverage"><span class="dot"></span><span class="b-label">Leverage</span><strong id="badge-leverage-value">—</strong></span>
+          <span class="badge" id="badge-distance"><span class="dot"></span><span class="b-label">Distance to liq.</span><strong id="badge-distance-value">—</strong></span>
+        </div>
+
+        <p class="verdict" id="out-verdict">—</p>
+
+        <div class="drip-highlight">
+          <p class="hl-kicker">Estimated liquidation price</p>
+          <p class="hl-big"><span id="out-liq">—</span><span class="hl-pct" id="out-liq-pct">—</span></p>
+          <p class="hl-note" id="out-liq-note">—</p>
+        </div>
+
+        <div class="res-head"><span class="step">5</span>Position breakdown</div>
+        <dl class="rows">
+          <div class="row"><dt>Position size (notional)</dt><dd id="out-notional">—</dd></div>
+          <div class="row sub"><dt>Position quantity (units)</dt><dd id="out-qty">—</dd></div>
+          <div class="row sub"><dt>Initial margin</dt><dd id="out-margin">—</dd></div>
+          <div class="row sub"><dt>Collateral backing the position</dt><dd id="out-backing">—</dd></div>
+          <div class="row sub"><dt>Opening fee (est.)</dt><dd id="out-fee">—</dd></div>
+          <div class="row"><dt>Break-even price (after round-trip fees)</dt><dd id="out-breakeven">—</dd></div>
+          <div class="row"><dt>Distance from entry to liquidation</dt><dd id="out-distance">—</dd></div>
+        </dl>
+
+        <div class="res-head"><span class="step">6</span>ROE simulation at price moves</div>
+        <div class="table-wrap" id="sim-body"></div>
+        <p class="table-note">ROE = unrealized PnL ÷ initial margin, before fees. Rows at or beyond the estimated liquidation price are marked Liquidated.</p>
+
+        <div class="res-head"><span class="step">7</span>Formula used</div>
+        <div class="formula-box" id="formula-box">
+          <p><strong>Isolated</strong> — Long: <code>Liq = Entry × (1 − 1 ÷ Leverage + Fee) ÷ (1 − MMR)</code><br />Short: <code>Liq = Entry × (1 + 1 ÷ Leverage − Fee) ÷ (1 + MMR)</code></p>
+          <p><strong>Cross</strong> — Long: <code>Liq = Entry × (1 − Wallet ÷ Notional + Fee) ÷ (1 − MMR)</code><br />Short: <code>Liq = Entry × (1 + Wallet ÷ Notional − Fee) ÷ (1 + MMR)</code></p>
+          <p class="now-line" id="out-formula-line">—</p>
+        </div>
+
+        <div class="cta-inline">
+          <div>
+            <p class="kicker">Log every trade in Excel</p>
+            <p class="title">Crypto Futures Trading Journal &amp; Vault Risk Manager — $15</p>
+            <p class="desc">100-trade log · dashboard · 12-month compounding simulator · vault risk management — or get it in Bundle A ($39, list $53).</p>
+          </div>
+          <a class="btn btn-gold" href="https://yunhahi.gumroad.com/l/glzjjm" target="_blank" rel="noopener noreferrer">View the journal →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ PRODUCTS / CTA ============================ -->
+    <section class="section" id="tools" aria-labelledby="tools-title">
+      <h2 id="tools-title">Want this in Excel &amp; Google Sheets?</h2>
+      <p class="section-sub">The spreadsheet versions keep the full record — every trade, every vault transfer and the pre-trade risk check — in workbooks you can edit and print.</p>
+      <div class="products">
+        <article class="product">
+          <span class="pill">Trading Journal · $15</span>
+          <h3>Crypto Futures Trading Journal &amp; Vault Risk Manager</h3>
+          <p class="price">$15</p>
+          <p class="desc">Log every trade and see whether your edge is real: full 100-trade log, dashboard, compounding simulator and vault risk management.</p>
+          <ul>
+            <li>Full 100-trade log &amp; Dashboard (win rate, profit factor, max drawdown)</li>
+            <li>12-month Compounding Simulator</li>
+            <li>Vault risk management &amp; Pre-Trade Calculator</li>
+            <li>Excel &amp; Google Sheets compatible, no macros</li>
+          </ul>
+          <a class="btn" href="https://yunhahi.gumroad.com/l/glzjjm" target="_blank" rel="noopener noreferrer">View the journal →</a>
+        </article>
+
+        <article class="product featured">
+          <span class="pill">Best value · Bundle A</span>
+          <h3>All-in-One Trading &amp; Investing Suite — Crypto, Stock &amp; Dividend Trackers</h3>
+          <p class="price">$39 <s>$53</s><span class="save">Save $14 · −26%</span></p>
+          <p class="desc">Three templates in one bundle: crypto futures journal &amp; vault risk manager, stock trading journal &amp; position size calculator, and dividend / ETF income tracker.</p>
+          <ul>
+            <li>Crypto Futures Trading Journal &amp; Vault Risk Manager ($15)</li>
+            <li>Stock Trading Journal &amp; Position Size Risk Calculator ($19)</li>
+            <li>Dividend &amp; ETF Monthly Income Tracker + DRIP Simulator ($19)</li>
+            <li>Excel &amp; Google Sheets compatible, no macros</li>
+          </ul>
+          <a class="btn btn-gold" href="https://yunhahi.gumroad.com/l/all-in-one-trading-investing-suite" target="_blank" rel="noopener noreferrer">Get Bundle A — $39 →</a>
+        </article>
+
+        <article class="product">
+          <span class="pill">Free web tool</span>
+          <h3>Free Crypto Position &amp; Risk Calculator</h3>
+          <p class="price">$0</p>
+          <p class="desc">Plan a futures trade before you enter: position size, average entry, estimated liquidation price, 1R risk, fees and risk-to-reward (R:R).</p>
+          <ul>
+            <li>Same style, same browser-only calculator</li>
+            <li>Works offline, no sign-up</li>
+            <li>On yunhahihu-creator.github.io</li>
+          </ul>
+          <a class="btn" href="https://yunhahihu-creator.github.io/crypto-calculator.html">Open the crypto risk calculator →</a>
+        </article>
+
+        <article class="product">
+          <span class="pill">Free web tool</span>
+          <h3>Free Stock Average-Down Calculator</h3>
+          <p class="price">$0</p>
+          <p class="desc">Lower your average cost with up to three buys, or work backwards from a target average cost to see how many shares to buy.</p>
+          <ul>
+            <li>Same style, same browser-only calculator</li>
+            <li>Works offline, no sign-up</li>
+            <li>On yunhahihu-creator.github.io</li>
+          </ul>
+          <a class="btn" href="https://yunhahihu-creator.github.io/stock-average-down-calculator.html">Open the average-down calculator →</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================ FAQ ============================ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Crypto liquidation calculator — FAQ</h2>
+      <p class="section-sub">How the liquidation price, the maintenance margin, the break-even price and the ROE table are calculated here.</p>
+      <div class="faq">
+        <details open>
+          <summary>How is the crypto liquidation price calculated?</summary>
+          <p class="answer">This calculator uses the <strong>maintenance-margin formula</strong> with the opening fee deducted from equity. <strong>Isolated long</strong>: <code>Entry × (1 − 1 ÷ Leverage + Fee) ÷ (1 − MMR)</code>. <strong>Isolated short</strong>: <code>Entry × (1 + 1 ÷ Leverage − Fee) ÷ (1 + MMR)</code>. <strong>Cross margin</strong> replaces <code>1 ÷ Leverage</code> with <code>Wallet balance ÷ Position notional</code>: long <code>Entry × (1 − Wallet ÷ Notional + Fee) ÷ (1 − MMR)</code>, short <code>Entry × (1 + Wallet ÷ Notional − Fee) ÷ (1 + MMR)</code>. MMR is the maintenance margin rate and Fee is the opening trading fee. Liquidation is the price where equity falls to the maintenance margin: for a long, <code>margin − opening fee + quantity × (price − entry) = quantity × price × MMR</code> (reversed for a short).</p>
+        </details>
+        <details>
+          <summary>What maintenance margin rate and trading fee should I enter?</summary>
+          <p class="answer">The defaults are a <strong>0.5% maintenance margin rate</strong> and a <strong>0.05% opening taker fee</strong>, which match common BTC and ETH USDT-margined tiers under 50,000 USDT. Exchanges publish tiered maintenance margin rates that rise with position size, and maker and taker fees differ by account, so edit both fields to match your exchange and tier. Funding payments and the liquidation fee itself are not modeled.</p>
+        </details>
+        <details>
+          <summary>What does the ROE simulation table show?</summary>
+          <p class="answer">The table re-prices your position at <code>−5%</code>, <code>−2%</code>, <code>+2%</code>, <code>+5%</code> and <code>+10%</code> from the entry price. PnL is the price change times position quantity in the trade direction (a long gains when price rises, a short gains when price falls). ROE is that PnL divided by the initial margin, so at 10x leverage a 5% price move is a 50% gain or loss on margin. Rows where the simulated price is at or past the estimated liquidation price are marked <strong>Liquidated</strong>. ROE is shown before fees.</p>
+        </details>
+      </div>
+    </section>
+
+    <p class="disclaimer"><strong>Disclaimer:</strong> For educational &amp; risk-planning purposes only. Estimated liquidation prices use the maintenance-margin formula with the fee and rate you enter; real exchanges apply tiered maintenance margin, funding, mark-price rules and liquidation fees, so the actual liquidation price may differ. Nothing on this page is financial advice; trading crypto futures involves substantial risk of loss.</p>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© <span id="year">2026</span> Ledger &amp; Edge · Free tools &amp; spreadsheets</span>
+      <span><a href="https://yunhahihu-creator.github.io/stock-average-down-calculator.html">Free Stock Average-Down Calculator</a> · <a href="https://yunhahihu-creator.github.io/dividend-tax-calculator.html">Free Dividend Tax Calculator</a> · <a href="https://yunhahi.gumroad.com/" target="_blank" rel="noopener noreferrer">Ledger &amp; Edge on Gumroad →</a></span>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* CALC_START */
+    function xlRound(value, digits) {
+      if (typeof value !== 'number' || !isFinite(value)) return NaN;
+      var d = digits || 0;
+      var sign = value < 0 ? -1 : 1;
+      var abs = Math.abs(value);
+      var scaled = Number(abs.toPrecision(15) + 'e' + d);
+      if (!isFinite(scaled)) return NaN;
+      var rounded = Number(Math.round(scaled) + 'e-' + d);
+      return sign * rounded;
+    }
+
+    function numOrNull(v) {
+      if (v === null || v === undefined) return null;
+      if (typeof v === 'string') {
+        v = v.replace(/[,\s$%]/g, '');
+        if (v === '') return null;
+      }
+      var n = typeof v === 'number' ? v : Number(v);
+      return isFinite(n) ? n : null;
+    }
+
+    function clampNum(v, lo, hi) {
+      if (v < lo) return lo;
+      if (v > hi) return hi;
+      return v;
+    }
+
+    var LIQ_MOVES = [-5, -2, 2, 5, 10];
+
+    // Crypto futures liquidation estimate.
+    // raw: { side: 'long'|'short', mode: 'isolated'|'cross', sizing: 'margin'|'notional',
+    //        entry, leverage, amount, wallet, mmrPct, feePct }
+    // Isolated long:  Entry * (1 - 1/L + Fee) / (1 - MMR)
+    // Isolated short: Entry * (1 + 1/L - Fee) / (1 + MMR)
+    // Cross: replace 1/L with Wallet / Notional.
+    function computeLiquidation(raw) {
+      raw = raw || {};
+      var side = raw.side === 'short' ? 'short' : 'long';
+      var mode = raw.mode === 'cross' ? 'cross' : 'isolated';
+      var sizing = raw.sizing === 'notional' ? 'notional' : 'margin';
+
+      var entry = numOrNull(raw.entry);
+      var levRaw = numOrNull(raw.leverage);
+      if (levRaw === null) levRaw = 10;
+      var leverage = Math.round(levRaw);
+      leverage = clampNum(leverage, 1, 125);
+
+      var mmrPct = numOrNull(raw.mmrPct);
+      if (mmrPct === null) mmrPct = 0.5;
+      mmrPct = clampNum(mmrPct, 0, 100);
+
+      var feePct = numOrNull(raw.feePct);
+      if (feePct === null) feePct = 0.05;
+      feePct = clampNum(feePct, 0, 100);
+
+      var amount = numOrNull(raw.amount);
+      var walletInput = numOrNull(raw.wallet);
+
+      var base = {
+        ok: false, side: side, mode: mode, sizing: sizing, entry: entry, leverage: leverage,
+        mmrPct: mmrPct, feePct: feePct, margin: null, notional: null, qty: null,
+        walletUsed: null, feeOpen: null, liq: null, liqNone: false, distancePct: null,
+        breakEven: null, sim: [], formulaText: ''
+      };
+      if (entry === null || entry <= 0 || amount === null || amount <= 0) return base;
+
+      var margin, notional;
+      if (sizing === 'margin') {
+        margin = amount;
+        notional = amount * leverage;
+      } else {
+        notional = amount;
+        margin = notional / leverage;
+      }
+      var qty = notional / entry;
+      var walletUsed = mode === 'cross'
+        ? ((walletInput !== null && walletInput > 0) ? walletInput : margin)
+        : margin;
+
+      var mmr = mmrPct / 100;
+      var fee = feePct / 100;
+      var levTerm = mode === 'cross' ? (walletUsed / notional) : (1 / leverage);
+
+      var liqRaw;
+      if (side === 'long') liqRaw = entry * (1 - levTerm + fee) / (1 - mmr);
+      else liqRaw = entry * (1 + levTerm - fee) / (1 + mmr);
+
+      var liqNone = false;
+      if (liqRaw <= 0) { liqRaw = null; liqNone = true; }
+
+      var liq = liqRaw === null ? null : xlRound(liqRaw, 4);
+      var distancePct = liqRaw === null ? null : xlRound((liqRaw - entry) / entry * 100, 2);
+      var breakEven = xlRound(side === 'long' ? entry * (1 + fee) / (1 - fee) : entry * (1 - fee) / (1 + fee), 4);
+      var feeOpen = xlRound(notional * fee, 2);
+
+      var sign = side === 'long' ? 1 : -1;
+      var sim = [];
+      var i, m, rawPrice, rawPnl, liquidated;
+      for (i = 0; i < LIQ_MOVES.length; i++) {
+        m = LIQ_MOVES[i];
+        rawPrice = entry * (1 + m / 100);
+        rawPnl = sign * (rawPrice - entry) * qty;
+        liquidated = liqRaw !== null && (side === 'long' ? rawPrice <= liqRaw : rawPrice >= liqRaw);
+        sim.push({
+          movePct: m,
+          price: xlRound(rawPrice, 4),
+          pnl: xlRound(rawPnl, 2),
+          roePct: xlRound(rawPnl / margin * 100, 2),
+          liquidated: liquidated
+        });
+      }
+
+      function f4(v) { return v.toFixed(4); }
+      var formulaText;
+      if (mode === 'isolated') {
+        formulaText = side === 'long'
+          ? 'Long · Isolated: ' + entry + ' × (1 − 1/' + leverage + ' + ' + f4(fee) + ') ÷ (1 − ' + f4(mmr) + ') = ' + (liq === null ? 'n/a' : liq.toFixed(4))
+          : 'Short · Isolated: ' + entry + ' × (1 + 1/' + leverage + ' − ' + f4(fee) + ') ÷ (1 + ' + f4(mmr) + ') = ' + (liq === null ? 'n/a' : liq.toFixed(4));
+      } else {
+        formulaText = side === 'long'
+          ? 'Long · Cross: ' + entry + ' × (1 − ' + f4(walletUsed / notional) + ' + ' + f4(fee) + ') ÷ (1 − ' + f4(mmr) + ') = ' + (liq === null ? 'n/a' : liq.toFixed(4))
+          : 'Short · Cross: ' + entry + ' × (1 + ' + f4(walletUsed / notional) + ' − ' + f4(fee) + ') ÷ (1 + ' + f4(mmr) + ') = ' + (liq === null ? 'n/a' : liq.toFixed(4));
+      }
+
+      return {
+        ok: true, side: side, mode: mode, sizing: sizing,
+        entry: entry, leverage: leverage, mmrPct: mmrPct, feePct: feePct,
+        margin: xlRound(margin, 2), notional: xlRound(notional, 2), qty: xlRound(qty, 6),
+        walletUsed: xlRound(walletUsed, 2), feeOpen: feeOpen,
+        liq: liq, liqNone: liqNone, distancePct: distancePct, breakEven: breakEven,
+        sim: sim, formulaText: formulaText
+      };
+    }
+    /* CALC_END */
+
+    function isNum(v) { return typeof v === 'number' && isFinite(v); }
+    function fmtUsd(v) {
+      if (!isNum(v)) return '—';
+      var sign = v < 0 ? '-' : '';
+      return sign + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtSignedUsd(v) {
+      if (!isNum(v)) return '—';
+      var sign = v < 0 ? '-' : '+';
+      return sign + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtPrice(v) {
+      if (!isNum(v)) return '—';
+      var abs = Math.abs(v);
+      var dp = abs >= 1 ? 2 : 6;
+      return (v < 0 ? '-' : '') + '$' + abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: dp });
+    }
+    function fmtQty(v) {
+      if (!isNum(v)) return '—';
+      return v.toLocaleString('en-US', { maximumFractionDigits: 6 });
+    }
+    function fmtSignedPct2(v) {
+      if (!isNum(v)) return 'n/a';
+      var sign = v < 0 ? '−' : '+';
+      return sign + Math.abs(v).toFixed(2) + '%';
+    }
+    function fmtPct2(v) {
+      if (!isNum(v)) return '—';
+      return v.toFixed(2) + '%';
+    }
+
+    /* ---------- state ---------- */
+    var state = { side: 'long', mode: 'isolated', sizing: 'margin' };
+
+    var el = {
+      entry: document.getElementById('entry'),
+      leverage: document.getElementById('leverage'),
+      leverageRange: document.getElementById('leverage-range'),
+      amount: document.getElementById('amount'),
+      amountLabel: document.getElementById('amount-label'),
+      amountHint: document.getElementById('amount-hint'),
+      wallet: document.getElementById('wallet'),
+      walletHint: document.getElementById('wallet-hint'),
+      mmr: document.getElementById('mmr'),
+      fee: document.getElementById('fee')
+    };
+    var btnLong = document.getElementById('side-long');
+    var btnShort = document.getElementById('side-short');
+    var btnIsolated = document.getElementById('mode-isolated');
+    var btnCross = document.getElementById('mode-cross');
+    var btnMargin = document.getElementById('size-margin');
+    var btnNotional = document.getElementById('size-notional');
+
+    var out = {
+      badgeSideMode: document.getElementById('badge-side-mode'),
+      badgeSideModeVal: document.getElementById('badge-side-mode-value'),
+      badgeLeverageVal: document.getElementById('badge-leverage-value'),
+      badgeDistance: document.getElementById('badge-distance'),
+      badgeDistanceVal: document.getElementById('badge-distance-value'),
+      verdict: document.getElementById('out-verdict'),
+      liq: document.getElementById('out-liq'),
+      liqPct: document.getElementById('out-liq-pct'),
+      liqNote: document.getElementById('out-liq-note'),
+      notional: document.getElementById('out-notional'),
+      qty: document.getElementById('out-qty'),
+      margin: document.getElementById('out-margin'),
+      backing: document.getElementById('out-backing'),
+      feeOpen: document.getElementById('out-fee'),
+      breakEven: document.getElementById('out-breakeven'),
+      distance: document.getElementById('out-distance'),
+      simBody: document.getElementById('sim-body'),
+      formulaLine: document.getElementById('out-formula-line')
+    };
+
+    function setBadge(box, tone) {
+      box.classList.remove('pass', 'danger', 'gold');
+      if (tone) box.classList.add(tone);
+    }
+
+    function readInputs() {
+      return {
+        side: state.side,
+        mode: state.mode,
+        sizing: state.sizing,
+        entry: el.entry.value,
+        leverage: el.leverage.value,
+        amount: el.amount.value,
+        wallet: el.wallet.value,
+        mmrPct: el.mmr.value,
+        feePct: el.fee.value
+      };
+    }
+
+    function buildSimTable(res) {
+      var html = '<table class="data"><thead><tr><th>Price move</th><th>Price</th><th>PnL (USDT)</th><th>ROE</th><th>Status</th></tr></thead><tbody>';
+      res.sim.forEach(function (r) {
+        var pnlCls = r.pnl < 0 ? 'neg' : (r.pnl > 0 ? 'pos' : '');
+        var roeCls = r.roePct < 0 ? 'neg' : (r.roePct > 0 ? 'pos' : '');
+        var rowCls = r.liquidated ? ' class="liq-row"' : '';
+        var moveLabel = (r.movePct > 0 ? '+' : '−') + Math.abs(r.movePct) + '%';
+        html += '<tr' + rowCls + '><td>' + moveLabel + '</td><td>' + fmtPrice(r.price) + '</td><td class="' + pnlCls + '">' + fmtSignedUsd(r.pnl) + '</td><td class="' + roeCls + '">' + fmtSignedPct2(r.roePct) + '</td><td class="' + (r.liquidated ? 'status-liq' : 'status-open') + '">' + (r.liquidated ? 'Liquidated' : 'Open') + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      out.simBody.innerHTML = html;
+    }
+
+    function update() {
+      var res = computeLiquidation(readInputs());
+
+      // dynamic field labels
+      if (state.sizing === 'margin') {
+        el.amountLabel.textContent = 'Margin (USDT)';
+        el.amountHint.textContent = 'Your own margin for this position — notional = margin × leverage';
+      } else {
+        el.amountLabel.textContent = 'Position size (USDT)';
+        el.amountHint.textContent = 'Notional value of the trade — margin = notional ÷ leverage';
+      }
+      el.wallet.disabled = state.mode !== 'cross';
+      el.walletHint.textContent = state.mode === 'cross'
+        ? 'Whole wallet balance backing all cross positions'
+        : 'Used in Cross mode only';
+
+      // leverage slider sync
+      if (isNum(res.leverage)) el.leverageRange.value = String(res.leverage);
+
+      var sideLabel = res.side === 'long' ? 'Long' : 'Short';
+      var modeLabel = res.mode === 'isolated' ? 'Isolated' : 'Cross';
+
+      out.badgeSideModeVal.textContent = res.ok ? sideLabel + ' · ' + modeLabel : '—';
+      out.badgeLeverageVal.textContent = res.ok ? res.leverage + 'x' : '—';
+      out.badgeDistanceVal.textContent = (res.ok && isNum(res.distancePct)) ? fmtSignedPct2(res.distancePct) : 'n/a';
+
+      setBadge(out.badgeSideMode, res.ok ? 'gold' : null);
+      setBadge(out.badgeDistance, (res.ok && isNum(res.distancePct)) ? (Math.abs(res.distancePct) < 3 ? 'danger' : 'gold') : null);
+
+      if (!res.ok) {
+        out.verdict.textContent = 'Enter an entry price and a margin (or position size) to estimate the liquidation price.';
+        out.verdict.className = 'verdict muted';
+        out.liq.textContent = '—';
+        out.liqPct.textContent = '—';
+        out.liqNote.textContent = 'Liquidation price, distance from entry and break-even will appear here.';
+        out.notional.textContent = '—';
+        out.qty.textContent = '—';
+        out.margin.textContent = '—';
+        out.backing.textContent = '—';
+        out.feeOpen.textContent = '—';
+        out.breakEven.textContent = '—';
+        out.distance.textContent = '—';
+        out.simBody.innerHTML = '';
+        out.formulaLine.textContent = '—';
+        return res;
+      }
+
+      if (res.liqNone) {
+        out.verdict.textContent = 'With ' + fmtUsd(res.walletUsed) + ' of wallet backing a ' + fmtUsd(res.notional) + ' position, equity stays above maintenance margin at any positive price — no liquidation price.';
+        out.verdict.className = 'verdict';
+        out.liq.textContent = 'No liq.';
+        out.liqPct.textContent = 'n/a';
+        out.liqNote.textContent = sideLabel + ' · ' + modeLabel + ' · ' + res.leverage + 'x — wallet balance covers the full notional (Wallet ÷ Notional = ' + (res.walletUsed / res.notional).toFixed(4) + ').';
+      } else if (res.side === 'long') {
+        out.verdict.textContent = 'A ' + Math.abs(res.distancePct).toFixed(2) + '% drop from ' + fmtPrice(res.entry) + ' would hit the estimated liquidation price at ' + fmtPrice(res.liq) + '.';
+        out.verdict.className = 'verdict';
+        out.liq.textContent = fmtPrice(res.liq);
+        out.liqPct.textContent = fmtSignedPct2(res.distancePct);
+        out.liqNote.textContent = sideLabel + ' · ' + modeLabel + ' · ' + res.leverage + 'x leverage — price must fall ' + Math.abs(res.distancePct).toFixed(2) + '% from entry to reach this level.';
+      } else {
+        out.verdict.textContent = 'A ' + Math.abs(res.distancePct).toFixed(2) + '% rise from ' + fmtPrice(res.entry) + ' would hit the estimated liquidation price at ' + fmtPrice(res.liq) + '.';
+        out.verdict.className = 'verdict';
+        out.liq.textContent = fmtPrice(res.liq);
+        out.liqPct.textContent = fmtSignedPct2(res.distancePct);
+        out.liqNote.textContent = sideLabel + ' · ' + modeLabel + ' · ' + res.leverage + 'x leverage — price must rise ' + Math.abs(res.distancePct).toFixed(2) + '% from entry to reach this level.';
+      }
+
+      out.notional.textContent = fmtUsd(res.notional);
+      out.qty.textContent = fmtQty(res.qty);
+      out.margin.textContent = fmtUsd(res.margin);
+      out.backing.textContent = fmtUsd(res.walletUsed) + ' (' + (res.mode === 'isolated' ? 'isolated margin' : 'cross wallet') + ')';
+      out.feeOpen.textContent = fmtUsd(res.feeOpen);
+      out.breakEven.textContent = fmtPrice(res.breakEven);
+      out.distance.textContent = isNum(res.distancePct) ? fmtSignedPct2(res.distancePct) : 'n/a';
+
+      buildSimTable(res);
+      out.formulaLine.textContent = res.formulaText;
+
+      return res;
+    }
+
+    function setSide(v) {
+      state.side = (v === 'short') ? 'short' : 'long';
+      btnLong.setAttribute('aria-checked', state.side === 'long' ? 'true' : 'false');
+      btnShort.setAttribute('aria-checked', state.side === 'short' ? 'true' : 'false');
+      update();
+    }
+    function setMode(v) {
+      state.mode = (v === 'cross') ? 'cross' : 'isolated';
+      btnIsolated.setAttribute('aria-checked', state.mode === 'isolated' ? 'true' : 'false');
+      btnCross.setAttribute('aria-checked', state.mode === 'cross' ? 'true' : 'false');
+      update();
+    }
+    function setSizing(v) {
+      state.sizing = (v === 'notional') ? 'notional' : 'margin';
+      btnMargin.setAttribute('aria-checked', state.sizing === 'margin' ? 'true' : 'false');
+      btnNotional.setAttribute('aria-checked', state.sizing === 'notional' ? 'true' : 'false');
+      update();
+    }
+
+    /* ---------- events ---------- */
+    [el.entry, el.amount, el.wallet, el.mmr, el.fee].forEach(function (input) {
+      input.addEventListener('input', update);
+      input.addEventListener('change', update);
+    });
+
+    el.leverage.addEventListener('input', update);
+    el.leverage.addEventListener('change', function () {
+      var n = numOrNull(el.leverage.value);
+      if (n === null) n = 10;
+      n = Math.round(n);
+      if (n < 1) n = 1;
+      if (n > 125) n = 125;
+      el.leverage.value = String(n);
+      el.leverageRange.value = String(n);
+      update();
+    });
+    el.leverageRange.addEventListener('input', function () {
+      el.leverage.value = el.leverageRange.value;
+      update();
+    });
+
+    btnLong.addEventListener('click', function () { setSide('long'); });
+    btnShort.addEventListener('click', function () { setSide('short'); });
+    btnIsolated.addEventListener('click', function () { setMode('isolated'); });
+    btnCross.addEventListener('click', function () { setMode('cross'); });
+    btnMargin.addEventListener('click', function () { setSizing('margin'); });
+    btnNotional.addEventListener('click', function () { setSizing('notional'); });
+
+    function arrowNav(btnA, btnB, setA, setB) {
+      btnA.addEventListener('keydown', function (ev) {
+        if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); setB(); btnB.focus(); }
+      });
+      btnB.addEventListener('keydown', function (ev) {
+        if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); setA(); btnA.focus(); }
+      });
+    }
+    arrowNav(btnLong, btnShort, setSide.bind(null, 'long'), setSide.bind(null, 'short'));
+    arrowNav(btnIsolated, btnCross, setMode.bind(null, 'isolated'), setMode.bind(null, 'cross'));
+    arrowNav(btnMargin, btnNotional, setSizing.bind(null, 'margin'), setSizing.bind(null, 'notional'));
+
+    var yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+    window.LedgerEdgeLiquidation = {
+      computeLiquidation: computeLiquidation,
+      xlRound: xlRound,
+      update: update,
+      setSide: setSide,
+      setMode: setMode,
+      setSizing: setSizing
+    };
+
+    update();
+  })();
+  </script>
+</body>
+</html>
