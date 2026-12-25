@@ -326,6 +326,9 @@
     .cat-list li { margin-bottom: 2px; }
     .plan-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .plan-card .pct-live { color: var(--gold-2); }
+    .plan-grid.three .plan-big { font-size: clamp(15px, 1.55vw, 20px); white-space: nowrap; overflow-wrap: normal; }
+    .plan-grid.three .plan-name { font-size: 13px; }
+    .plan-grid.three .plan-rule { font-size: 10.5px; }
 
     /* stacked split bar (pure CSS, widths set by JS) */
     .split-bar { display: flex; width: 100%; height: 42px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #0f172a; margin-top: 6px; }
@@ -893,10 +896,11 @@
       if (tone) box.classList.add(tone);
     }
 
-    function setSeg(segEl, labelEl, sharePct, text) {
+    function setSeg(segEl, labelEl, sharePct, text, tinyBelow) {
       var w = isNum(sharePct) ? Math.max(0, Math.min(100, sharePct)) : 0;
+      var cut = (typeof tinyBelow === 'number') ? tinyBelow : 9;
       segEl.style.width = w + '%';
-      segEl.classList.toggle('tiny', w < 9);
+      segEl.classList.toggle('tiny', w < cut);
       labelEl.textContent = text;
     }
 
@@ -987,7 +991,7 @@
 
       CAT_KEYS.forEach(function (k, idx) {
         var c = res.categories[idx];
-        setSeg(out.segs[k].box, out.segs[k].label, c.pct, CAT_LABELS[k] + ' ' + fmtPctTrim(c.pct));
+        setSeg(out.segs[k].box, out.segs[k].label, c.pct, fmtPctTrim(c.pct), 4);
         out.legend[k].textContent = fmtPctTrim(c.pct) + ' · ' + fmtUsd(c.amount);
       });
 
