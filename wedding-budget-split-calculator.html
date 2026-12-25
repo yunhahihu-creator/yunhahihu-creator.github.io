@@ -987,7 +987,7 @@
 
       CAT_KEYS.forEach(function (k, idx) {
         var c = res.categories[idx];
-        setSeg(out.segs[k].box, out.segs[k].label, c.pct, CAT_LABELS[k] + ' ' + fmtPctTrim(c.pct) + '%');
+        setSeg(out.segs[k].box, out.segs[k].label, c.pct, CAT_LABELS[k] + ' ' + fmtPctTrim(c.pct));
         out.legend[k].textContent = fmtPctTrim(c.pct) + ' · ' + fmtUsd(c.amount);
       });
 

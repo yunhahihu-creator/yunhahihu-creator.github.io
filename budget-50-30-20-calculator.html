@@ -1027,9 +1027,9 @@
       out.annualShare.textContent = fmtPctTrim(res.savingsPct) + ' of pay';
       out.annualNote.textContent = 'That is ' + fmtUsd(res.savings) + ' a month — ' + fmtUsd(res.annualSavings) + ' over 12 months (no growth assumed).';
 
-      setSeg(out.segNeeds, out.segNeedsLabel, res.needsPct, 'Needs ' + fmtPctTrim(res.needsPct) + '%');
-      setSeg(out.segWants, out.segWantsLabel, res.wantsPct, 'Wants ' + fmtPctTrim(res.wantsPct) + '%');
-      setSeg(out.segSavings, out.segSavingsLabel, res.savingsPct, 'Savings ' + fmtPctTrim(res.savingsPct) + '%');
+      setSeg(out.segNeeds, out.segNeedsLabel, res.needsPct, 'Needs ' + fmtPctTrim(res.needsPct));
+      setSeg(out.segWants, out.segWantsLabel, res.wantsPct, 'Wants ' + fmtPctTrim(res.wantsPct));
+      setSeg(out.segSavings, out.segSavingsLabel, res.savingsPct, 'Savings ' + fmtPctTrim(res.savingsPct));
       out.lgNeeds.textContent = fmtPctTrim(res.needsPct) + ' · ' + fmtUsd(res.needs);
       out.lgWants.textContent = fmtPctTrim(res.wantsPct) + ' · ' + fmtUsd(res.wants);
       out.lgSavings.textContent = fmtPctTrim(res.savingsPct) + ' · ' + fmtUsd(res.savings);
@@ -1041,10 +1041,10 @@
         var pS = den > 0 ? res.actual.savings / den * 100 : 0;
         var pU = den > 0 ? Math.max(0, den - res.actual.total) / den * 100 : 0;
         out.actualWrap.hidden = false;
-        setSeg(out.segActNeeds, out.segActNeedsLabel, pN, 'Needs ' + fmtPctTrim(pN) + '%');
-        setSeg(out.segActWants, out.segActWantsLabel, pW, 'Wants ' + fmtPctTrim(pW) + '%');
-        setSeg(out.segActSavings, out.segActSavingsLabel, pS, 'Savings ' + fmtPctTrim(pS) + '%');
-        setSeg(out.segActUnassigned, out.segActUnassignedLabel, pU, 'Unassigned ' + fmtPctTrim(pU) + '%');
+        setSeg(out.segActNeeds, out.segActNeedsLabel, pN, 'Needs ' + fmtPctTrim(pN));
+        setSeg(out.segActWants, out.segActWantsLabel, pW, 'Wants ' + fmtPctTrim(pW));
+        setSeg(out.segActSavings, out.segActSavingsLabel, pS, 'Savings ' + fmtPctTrim(pS));
+        setSeg(out.segActUnassigned, out.segActUnassignedLabel, pU, 'Unassigned ' + fmtPctTrim(pU));
         out.lgActNeeds.textContent = fmtPctTrim(pN) + ' · ' + fmtUsd(res.actual.needs);
         out.lgActWants.textContent = fmtPctTrim(pW) + ' · ' + fmtUsd(res.actual.wants);
         out.lgActSavings.textContent = fmtPctTrim(pS) + ' · ' + fmtUsd(res.actual.savings);
