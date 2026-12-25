@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Wedding Budget &amp; Split Calculator — Per-Guest Cost, Category % &amp; Who Pays | Ledger &amp; Edge</title>
+  <meta name="description" content="Free wedding budget calculator: enter your total budget and guest count to see the cost per guest, split the budget by category (venue, catering, photo, attire, honeymoon, buffer) and divide what each partner pays — equally or by income ratio. No sign-up, nothing sent to a server." />
+  <link rel="canonical" href="https://yunhahihu-creator.github.io/wedding-budget-split-calculator.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ledger &amp; Edge" />
+  <meta property="og:title" content="Free Wedding Budget &amp; Split Calculator — Per-Guest Cost, Category % &amp; Who Pays" />
+  <meta property="og:description" content="Cost per guest, six category shares from venue to buffer, and who pays what — split 50/50 or by income ratio." />
+  <meta property="og:url" content="https://yunhahihu-creator.github.io/wedding-budget-split-calculator.html" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Free Wedding Budget &amp; Split Calculator — Per-Guest Cost &amp; Who Pays" />
+  <meta name="twitter:description" content="Total wedding budget, guest count, category percentages and a partner A/B split by equal share or income ratio. No sign-up, works offline." />
+  <meta name="theme-color" content="#0f172a" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Wedding Budget & Split Calculator — Per-Guest Cost, Category % & Who Pays",
+        "url": "https://yunhahihu-creator.github.io/wedding-budget-split-calculator.html",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Works offline in any modern browser",
+        "description": "Free calculator that turns a total wedding budget and guest count into a per-guest cost, six category amounts (venue, catering, photo, attire, honeymoon, buffer) and a partner A/B split by equal share or income ratio.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": { "@type": "Organization", "name": "Ledger & Edge" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How is the cost per guest calculated?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Cost per guest = total wedding budget / number of guests. With a $30,000 budget and 80 guests, that is $375 per guest. The breakdown table also shows each category per guest (for example venue $93.75 per guest at 25%), so you can see which line moves the number most. It is the all-in budget per guest — honeymoon and buffer included — not just the catering plate cost." }
+          },
+          {
+            "@type": "Question",
+            "name": "What do the category percentages mean — and what is the buffer?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Each category percentage is a share of the total budget: amount = total budget x percentage / 100. The six shares should add up to 100%. The buffer (contingency) is money you hold back for surprises — typically 10-15% of the budget. If your percentages add up to more than 100% the calculator flags the amount you are over budget; if they add up to less, the rest is shown as unallocated." }
+          },
+          {
+            "@type": "Question",
+            "name": "How does the income-ratio split work?",
+            "acceptedAnswer": { "@type": "Answer", "text": "In Equal mode both partners pay 50% of the budget. In Income ratio mode each partner's share is their income divided by the combined income: Share A = Income A / (Income A + Income B). With incomes of $60,000 and $40,000, Partner A pays 60% and Partner B pays 40% — $18,000 and $12,000 on a $30,000 budget. If both incomes are 0 the calculator falls back to a 50/50 split." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+
+    :root {
+      --bg: #0f172a;
+      --bg-deep: #0b1220;
+      --panel: #1e293b;
+      --panel-2: #172338;
+      --line: #334155;
+      --line-soft: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --muted-2: #cbd5e1;
+      --gold: #eab308;
+      --gold-2: #facc15;
+      --gold-ink: #0f172a;
+      --input-bg: #fef3c7;
+      --input-text: #0f172a;
+      --ok: #4ade80;
+      --danger: #f87171;
+      --warn: #fb923c;
+      --neutral: #94a3b8;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(1100px 560px at 50% -220px, #1e293b 0%, #0f172a 58%, #0b1220 100%) #0b1220;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: var(--gold-2); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    /* header */
+    .site-header { border-bottom: 1px solid var(--line-soft); background: rgba(15, 23, 42, 0.72); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; letter-spacing: -0.01em; font-size: 18px; }
+    .brand svg { width: 28px; height: 28px; display: block; }
+    .brand .amp { color: var(--gold); }
+    .header-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(234, 179, 8, 0.4); background: rgba(234, 179, 8, 0.08); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+    .header-nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .header-nav a { font-size: 12.5px; font-weight: 700; color: var(--muted-2); text-decoration: none; }
+    .header-nav a:hover { color: var(--gold-2); }
+
+    /* hero */
+    .hero { padding: 38px 0 18px; }
+    .eyebrow { margin: 0 0 10px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+    h1 { margin: 0 0 12px; font-size: clamp(28px, 4.4vw, 42px); line-height: 1.12; letter-spacing: -0.025em; font-weight: 800; }
+    h1 .accent { color: var(--gold); }
+    .hero p.sub { margin: 0; color: var(--muted); font-size: 16px; max-width: 780px; }
+
+    /* calculator layout */
+    .calc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: 20px; align-items: start; margin-top: 16px; }
+    .panel { background: linear-gradient(180deg, #1e293b 0%, #182338 100%); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); min-width: 0; }
+    .group + .group { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+    .group-title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 14px; font-weight: 800; letter-spacing: 0.01em; color: var(--gold-2); }
+    .group-title .step { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.12); color: var(--gold-2); font-size: 12px; font-weight: 800; flex: none; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid2 + .grid2 { margin-top: 12px; }
+    .field { min-width: 0; }
+    .field label, .field .label { display: block; font-size: 12px; font-weight: 700; color: var(--muted-2); margin-bottom: 4px; letter-spacing: 0.01em; }
+    .field .hint { display: block; margin-top: 5px; font-size: 11.5px; color: var(--muted); }
+    .field input[type="number"], .field input[type="text"] {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--input-text);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 15.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-family: inherit;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+    .field input[type="number"]::-webkit-outer-spin-button,
+    .field input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .field input:focus { outline: none; border-color: var(--gold-2); box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.32); }
+    .field input::placeholder { color: rgba(15, 23, 42, 0.42); font-weight: 600; }
+
+    /* period slider */
+    .range-field { margin-top: 12px; }
+    .range-row { display: flex; align-items: center; gap: 12px; }
+    .range-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--gold); height: 28px; cursor: pointer; }
+    .range-row input[type="number"] { width: 84px; flex: none; text-align: center; }
+
+    /* DRIP toggle */
+    .toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .toggle-btn { appearance: none; text-align: left; cursor: pointer; font: inherit; padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--line); background: #0f172a; color: var(--muted-2); display: flex; flex-direction: column; gap: 2px; }
+    .toggle-btn strong { font-size: 14px; font-weight: 800; letter-spacing: 0.02em; }
+    .toggle-btn span { font-size: 11.5px; color: var(--muted); }
+    .toggle-btn:hover { border-color: rgba(234, 179, 8, 0.5); }
+    .toggle-btn[aria-checked="true"] { border-color: var(--gold); background: linear-gradient(180deg, rgba(234, 179, 8, 0.18), rgba(234, 179, 8, 0.07)); color: var(--gold-2); }
+    .toggle-btn[aria-checked="true"] span { color: var(--muted-2); }
+    .toggle-btn:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+    .debt-note { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+
+    /* results */
+    .results { position: sticky; top: 14px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--neutral); background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.26); white-space: nowrap; }
+    .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+    .badge .b-label { opacity: 0.78; font-weight: 600; }
+    .badge strong { font-weight: 800; letter-spacing: 0.02em; }
+    .badge.pass { color: #4ade80; background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.38); }
+    .badge.danger { color: #f87171; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); }
+    .badge.gold { color: var(--gold-2); background: rgba(234, 179, 8, 0.14); border-color: rgba(234, 179, 8, 0.45); }
+
+    .verdict { margin: 0 0 14px; padding: 11px 14px; border: 1px solid rgba(234, 179, 8, 0.42); border-radius: 12px; background: linear-gradient(90deg, rgba(234, 179, 8, 0.14), rgba(234, 179, 8, 0.05)); color: var(--gold-2); font-size: 14.5px; font-weight: 800; line-height: 1.45; }
+    .verdict.muted { color: var(--muted); font-weight: 700; background: rgba(148, 163, 184, 0.07); border-color: var(--line); }
+
+    /* DRIP effect highlight */
+    .drip-highlight { margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(234, 179, 8, 0.5); background: linear-gradient(120deg, rgba(234, 179, 8, 0.16), rgba(234, 179, 8, 0.04)); }
+    .drip-highlight .hl-kicker { margin: 0 0 4px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+    .drip-highlight .hl-big { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-family: var(--mono); font-size: clamp(26px, 4.2vw, 36px); font-weight: 800; color: var(--gold-2); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .drip-highlight .hl-pct { font-size: 0.55em; padding: 3px 9px; border-radius: 999px; background: rgba(234, 179, 8, 0.2); border: 1px solid rgba(234, 179, 8, 0.5); white-space: nowrap; }
+    .drip-highlight .hl-note { margin: 6px 0 0; font-size: 12px; color: var(--muted-2); }
+
+    .res-head { display: flex; align-items: center; gap: 9px; margin: 16px 0 6px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .res-head:first-of-type { margin-top: 0; }
+    .res-head .step { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.12); color: var(--gold-2); font-size: 11px; font-weight: 800; flex: none; }
+    .rows { margin: 0; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 2px; border-bottom: 1px solid var(--line-soft); }
+    .row:last-child { border-bottom: 0; }
+    .row dt { margin: 0; color: var(--muted-2); font-size: 13.5px; font-weight: 600; }
+    .row dd { margin: 0; font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .row.sub dd { font-size: 14px; color: var(--muted); }
+
+    /* DRIP ON / OFF cards */
+    .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+    .plan-card { border: 1px solid var(--line); border-radius: 14px; background: #0f172a; padding: 14px; min-width: 0; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+    .plan-card.selected { border-color: rgba(234, 179, 8, 0.75); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.25); background: #101c33; }
+    .plan-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .plan-name { font-size: 14px; font-weight: 800; color: var(--gold-2); }
+    .plan-rule { font-size: 11px; color: var(--muted); }
+    .plan-big { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; font-family: var(--mono); font-size: clamp(19px, 2.1vw, 25px); font-weight: 800; line-height: 1.15; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .plan-duration { margin: 2px 0 8px; font-size: 12px; color: var(--muted); }
+    .plan-rows { margin: 0; padding: 8px 0 0; border-top: 1px solid var(--line-soft); }
+    .plan-rows div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 3px 0; }
+    .plan-rows dt { margin: 0; font-size: 12px; color: var(--muted); }
+    .plan-rows dd { margin: 0; font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* chart */
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 2px 0 6px; font-size: 12px; color: var(--muted-2); font-weight: 600; }
+    .chart-legend .sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--gold); vertical-align: middle; margin-right: 6px; }
+    .chart-legend .sw.off { border-top: 3px dashed var(--muted); }
+    .chart-wrap { border: 1px solid var(--line); border-radius: 12px; background: #0b1426; padding: 8px 6px 2px; }
+    .chart-wrap svg { display: block; width: 100%; height: auto; }
+
+    /* tables */
+    .table-wrap { margin-top: 10px; max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+    table.data { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+    table.data th, table.data td { padding: 6px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line-soft); }
+    table.data th:first-child, table.data td:first-child { text-align: left; }
+    table.data thead th { position: sticky; top: 0; background: #111c30; color: var(--muted); font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+    table.data td { font-family: var(--mono); color: var(--muted-2); }
+    table.data tbody tr:last-child td { border-bottom: 0; }
+    table.data td:first-child { font-family: inherit; font-weight: 700; color: var(--muted); }
+    table.data tr.total-row td { color: var(--gold-2); font-weight: 800; background: rgba(234, 179, 8, 0.07); }
+    .table-note { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); }
+    details.sched { margin-top: 10px; border-top: 1px dashed var(--line-soft); padding-top: 10px; }
+    details.sched summary { cursor: pointer; list-style: none; font-size: 12.5px; font-weight: 700; color: var(--muted-2); display: flex; align-items: center; gap: 6px; }
+    details.sched summary::-webkit-details-marker { display: none; }
+    details.sched summary::before { content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); color: var(--gold-2); font-size: 12px; line-height: 1; flex: none; }
+    details.sched[open] summary::before { content: "–"; }
+    details.sched summary:hover { color: var(--gold-2); }
+
+    /* inline CTA under results */
+    .cta-inline { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: #0f172a; border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .cta-inline .kicker { margin: 0 0 2px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+    .cta-inline .title { margin: 0; font-size: 15px; font-weight: 800; }
+    .cta-inline .desc { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap; border: 1px solid rgba(234, 179, 8, 0.5); color: var(--gold-2); background: rgba(234, 179, 8, 0.08); transition: transform 0.12s ease, background 0.12s ease; }
+    .btn:hover { background: rgba(234, 179, 8, 0.18); transform: translateY(-1px); }
+    .btn-gold { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+    .btn-gold:hover { background: var(--gold-2); }
+
+    /* products */
+    .section { padding-top: 46px; }
+    .section h2 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.02em; font-weight: 800; }
+    .section .section-sub { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+    .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .product { position: relative; display: flex; flex-direction: column; background: linear-gradient(180deg, #1e293b 0%, #182338 100%); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+    .product.featured { border-color: rgba(234, 179, 8, 0.6); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.18), 0 18px 44px rgba(0, 0, 0, 0.32); }
+    .product .pill { display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-2); background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.35); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
+    .product h3 { margin: 0 0 4px; font-size: 17px; line-height: 1.3; font-weight: 800; letter-spacing: -0.01em; }
+    .product .price { margin: 0 0 10px; font-size: 24px; font-weight: 800; font-family: var(--mono); color: var(--gold-2); }
+    .product .price s { color: var(--muted); font-size: 15px; font-weight: 600; margin-left: 6px; }
+    .product .price .save { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-family: inherit; font-size: 11.5px; font-weight: 800; color: #052e16; background: var(--ok); vertical-align: 3px; }
+    .product p.desc { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+    .product ul { margin: 0 0 16px; padding: 0 0 0 18px; color: var(--muted-2); font-size: 13px; }
+    .product ul li { margin-bottom: 4px; }
+    .product .btn { margin-top: auto; width: 100%; }
+
+    /* FAQ */
+    .faq { display: grid; gap: 10px; }
+    .faq details { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 0 18px; }
+    .faq summary { cursor: pointer; list-style: none; padding: 15px 0; font-size: 15.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; color: var(--gold); font-size: 20px; font-weight: 700; line-height: 1; flex: none; }
+    .faq details[open] summary::after { content: "–"; }
+    .faq .answer { padding: 0 0 16px; color: var(--muted); font-size: 14px; margin: 0; }
+    .faq .answer code { font-family: var(--mono); font-size: 12.5px; color: var(--gold-2); background: rgba(234, 179, 8, 0.08); padding: 1px 5px; border-radius: 5px; }
+
+    /* disclaimer + footer */
+    .disclaimer { margin-top: 34px; padding: 16px 18px; border-radius: 14px; border: 1px dashed var(--line); background: rgba(15, 23, 42, 0.55); color: var(--muted); font-size: 12.5px; }
+    .disclaimer strong { color: var(--muted-2); }
+    footer { margin-top: 30px; border-top: 1px solid var(--line-soft); padding: 22px 0 34px; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+    .footer-inner a { color: var(--gold-2); text-decoration: none; }
+    .footer-inner a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .calc-grid { grid-template-columns: minmax(0, 1fr); }
+      .results { position: static; }
+      .products { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .plan-grid { grid-template-columns: 1fr; }
+      .products { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .wrap { padding: 0 14px; }
+      .hero { padding: 26px 0 14px; }
+      .panel { padding: 16px; border-radius: 16px; }
+      .row dd { font-size: 15px; }
+      .grid2 { gap: 9px; }
+      .field label { font-size: 11.5px; }
+      .cta-inline { flex-direction: column; align-items: stretch; }
+      .cta-inline .btn { width: 100%; }
+      .header-tag { display: none; }
+      .header-nav { display: none; }
+      .toggle-btn { padding: 10px 11px; }
+      .row { flex-wrap: wrap; }
+      .row dd { white-space: normal; }
+      .plan-rows div { flex-direction: column; align-items: flex-start; gap: 0; }
+      .plan-rows dd { white-space: normal; }
+    }
+    @media (min-width: 901px) and (max-height: 860px) {
+      .results { position: static; }
+    }
+  
+
+    /* ---- Bundle B additions (shared by the three Bundle B calculators) ---- */
+    .stack-gap { margin-top: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+    .chip { appearance: none; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--muted-2); background: #0f172a; border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 12px; transition: border-color 0.12s ease, background 0.12s ease; }
+    .chip:hover { border-color: rgba(234, 179, 8, 0.5); }
+    .chip[aria-pressed="true"] { border-color: var(--gold); background: rgba(234, 179, 8, 0.16); color: var(--gold-2); }
+    .chip:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+    .field select { width: 100%; background: var(--input-bg); color: var(--input-text); border: 1.5px solid var(--gold); border-radius: 10px; padding: 9px 11px; font-size: 15.5px; font-weight: 700; font-family: inherit; }
+    .field select:focus { outline: none; border-color: var(--gold-2); box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.32); }
+    .mode-pane[hidden] { display: none; }
+    .formula-box { margin-top: 8px; border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; background: rgba(15, 23, 42, 0.55); color: var(--muted-2); font-size: 12.5px; line-height: 1.65; }
+    .formula-box p { margin: 0 0 8px; }
+    .formula-box p:last-child { margin-bottom: 0; }
+    .formula-box code { font-family: var(--mono); font-size: 11.5px; color: var(--gold-2); background: rgba(234, 179, 8, 0.08); padding: 1px 5px; border-radius: 5px; white-space: normal; overflow-wrap: anywhere; }
+    .hl-pct { font-size: 0.42em; }
+    .target-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+    .target-card { border: 1px solid var(--line); border-radius: 14px; background: #0f172a; padding: 14px; min-width: 0; }
+    .target-card .tc-label { margin: 0 0 4px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+    .target-card .tc-big { margin: 0; font-family: var(--mono); font-size: clamp(20px, 2.4vw, 27px); font-weight: 800; color: var(--gold-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.15; }
+    .target-card .tc-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    .cat-list { margin: 10px 0 0; padding: 0 0 0 16px; color: var(--muted); font-size: 12px; }
+    .cat-list li { margin-bottom: 2px; }
+    .plan-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .plan-card .pct-live { color: var(--gold-2); }
+
+    /* stacked split bar (pure CSS, widths set by JS) */
+    .split-bar { display: flex; width: 100%; height: 42px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #0f172a; margin-top: 6px; }
+    .split-bar .seg { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #0f172a; transition: width 0.2s ease; }
+    .split-bar .seg span { padding: 0 4px; overflow: hidden; text-overflow: ellipsis; }
+    .split-bar .seg.tiny span { display: none; }
+    .seg-needs { background: #60a5fa; }
+    .seg-wants { background: #fb923c; }
+    .seg-savings { background: #4ade80; }
+    .seg-unassigned { background: #475569; color: #e2e8f0; }
+    .seg-venue { background: #60a5fa; }
+    .seg-catering { background: #34d399; }
+    .seg-photo { background: #fbbf24; }
+    .seg-attire { background: #f472b6; }
+    .seg-honeymoon { background: #a78bfa; }
+    .seg-buffer { background: #94a3b8; }
+    .bar-title { margin: 12px 0 0; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .split-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--muted-2); font-weight: 600; }
+    .split-legend li { display: inline-flex; align-items: center; gap: 6px; }
+    .split-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+    .split-legend strong { color: var(--text); font-family: var(--mono); font-weight: 700; }
+    .sw-needs, .sw-venue { background: #60a5fa; }
+    .sw-wants { background: #fb923c; }
+    .sw-savings { background: #4ade80; }
+    .sw-unassigned { background: #475569; }
+    .sw-catering { background: #34d399; }
+    .sw-photo { background: #fbbf24; }
+    .sw-attire { background: #f472b6; }
+    .sw-honeymoon { background: #a78bfa; }
+    .sw-buffer { background: #94a3b8; }
+
+    /* progress bar */
+    .progress { width: 100%; height: 18px; border-radius: 999px; background: #0f172a; border: 1px solid var(--line); overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #eab308, #facc15); width: 0%; transition: width 0.2s ease; }
+    .progress-fill.full { background: linear-gradient(90deg, #22c55e, #4ade80); }
+
+    /* percent total pill + small actions */
+    .pct-total { display: inline-flex; align-items: center; gap: 7px; margin: 2px 0 0; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--neutral); background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.26); }
+    .pct-total.gold { color: var(--gold-2); background: rgba(234, 179, 8, 0.14); border-color: rgba(234, 179, 8, 0.45); }
+    .pct-total.danger { color: #f87171; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); }
+    .row-note { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .plan-grid.three { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .target-grid { grid-template-columns: 1fr; }
+      .plan-grid.three { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .stack-gap { margin-top: 10px; }
+      .chip { padding: 7px 10px; font-size: 12px; }
+      .split-bar { height: 36px; }
+    }
+  
+
+  </style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Ledger &amp; Edge — back to top">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#eab308"/>
+          <path d="M8 21.5l5-5 3.5 3 7-8" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="23.5" cy="11.5" r="1.8" fill="#0f172a"/>
+        </svg>
+        <span>Ledger <span class="amp">&amp;</span> Edge</span>
+      </a>
+      <nav class="header-nav" aria-label="More free tools">
+        <a href="https://yunhahihu-creator.github.io/budget-50-30-20-calculator.html">50/30/20 Budget Calculator</a>
+        <a href="https://yunhahihu-creator.github.io/emergency-fund-calculator.html">Emergency Fund Calculator</a>
+      </nav>
+      <span class="header-tag">Free Tool · No Sign-up</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Free Wedding Budget &amp; Split Calculator</p>
+      <h1>Wedding Budget &amp; Split Calculator — <span class="accent">Who Pays What, Per Guest</span></h1>
+      <p class="sub">Enter the total budget and guest count, set the share for each category and choose how you and your partner split the cost — 50/50 or by income. You will see the cost per guest, every category in dollars and exactly who owes what. Everything is calculated in your browser; nothing is sent anywhere.</p>
+    </section>
+
+    <div class="calc-grid" aria-label="Wedding budget and split calculator">
+      <div class="panel inputs">
+        <div class="group">
+          <h2 class="group-title"><span class="step">1</span>Budget &amp; Guests</h2>
+          <div class="grid2">
+            <div class="field">
+              <label for="budget">Total wedding budget ($)</label>
+              <input type="number" id="budget" inputmode="decimal" step="any" min="0" value="30000" placeholder="30000" autocomplete="off" />
+              <span class="hint">The all-in amount you plan to spend</span>
+            </div>
+            <div class="field">
+              <label for="guests">Guests</label>
+              <input type="number" id="guests" inputmode="numeric" step="1" min="0" value="80" placeholder="80" autocomplete="off" />
+              <span class="hint">Adults and children — used for the per-guest cost</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2 class="group-title"><span class="step">2</span>How You Split It</h2>
+          <div class="toggle-group" role="radiogroup" aria-label="Partner split mode">
+            <button type="button" class="toggle-btn" id="split-equal" role="radio" aria-checked="true" data-mode="equal">
+              <strong>Equal 50/50</strong>
+              <span>Both partners pay the same share</span>
+            </button>
+            <button type="button" class="toggle-btn" id="split-income" role="radio" aria-checked="false" data-mode="income">
+              <strong>Income ratio</strong>
+              <span>Each pays in proportion to income</span>
+            </button>
+          </div>
+          <div class="grid2 mode-pane stack-gap" id="income-pane" hidden>
+            <div class="field">
+              <label for="incomeA">Partner A income ($ per year)</label>
+              <input type="number" id="incomeA" inputmode="decimal" step="any" min="0" value="60000" placeholder="60000" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="incomeB">Partner B income ($ per year)</label>
+              <input type="number" id="incomeB" inputmode="decimal" step="any" min="0" value="40000" placeholder="40000" autocomplete="off" />
+              <span class="hint">Only the ratio of the two incomes matters</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2 class="group-title"><span class="step">3</span>Category Shares (%)</h2>
+          <div class="chips" role="group" aria-label="Category presets">
+            <button type="button" class="chip" id="chip-classic" aria-pressed="true">Classic 25/30/10/8/12/15</button>
+            <button type="button" class="chip" id="chip-even">Even out to 100%</button>
+          </div>
+          <div class="field range-field">
+            <label for="pctVenue"><span class="sw sw-venue"></span> Venue (%)</label>
+            <div class="range-row">
+              <input type="range" id="rVenue" min="0" max="100" step="1" value="25" aria-label="Venue share slider" />
+              <input type="number" id="pctVenue" inputmode="numeric" step="1" min="0" max="100" value="25" autocomplete="off" />
+            </div>
+            <span class="hint">Ceremony and reception space, chairs, tables, decor</span>
+          </div>
+          <div class="field range-field">
+            <label for="pctCatering"><span class="sw sw-catering"></span> Catering &amp; bar (%)</label>
+            <div class="range-row">
+              <input type="range" id="rCatering" min="0" max="100" step="1" value="30" aria-label="Catering share slider" />
+              <input type="number" id="pctCatering" inputmode="numeric" step="1" min="0" max="100" value="30" autocomplete="off" />
+            </div>
+            <span class="hint">Food, cake and drinks — usually charged per guest</span>
+          </div>
+          <div class="field range-field">
+            <label for="pctPhoto"><span class="sw sw-photo"></span> Photo &amp; video (%)</label>
+            <div class="range-row">
+              <input type="range" id="rPhoto" min="0" max="100" step="1" value="10" aria-label="Photo and video share slider" />
+              <input type="number" id="pctPhoto" inputmode="numeric" step="1" min="0" max="100" value="10" autocomplete="off" />
+            </div>
+            <span class="hint">Photographer, videographer, album</span>
+          </div>
+          <div class="field range-field">
+            <label for="pctAttire"><span class="sw sw-attire"></span> Attire &amp; beauty (%)</label>
+            <div class="range-row">
+              <input type="range" id="rAttire" min="0" max="100" step="1" value="8" aria-label="Attire and beauty share slider" />
+              <input type="number" id="pctAttire" inputmode="numeric" step="1" min="0" max="100" value="8" autocomplete="off" />
+            </div>
+            <span class="hint">Dress or suit, alterations, hair and makeup, rings</span>
+          </div>
+          <div class="field range-field">
+            <label for="pctHoneymoon"><span class="sw sw-honeymoon"></span> Honeymoon (%)</label>
+            <div class="range-row">
+              <input type="range" id="rHoneymoon" min="0" max="100" step="1" value="12" aria-label="Honeymoon share slider" />
+              <input type="number" id="pctHoneymoon" inputmode="numeric" step="1" min="0" max="100" value="12" autocomplete="off" />
+            </div>
+            <span class="hint">Flights, hotel and spending money for the trip</span>
+          </div>
+          <div class="field range-field">
+            <label for="pctBuffer"><span class="sw sw-buffer"></span> Buffer / contingency (%)</label>
+            <div class="range-row">
+              <input type="range" id="rBuffer" min="0" max="100" step="1" value="15" aria-label="Buffer share slider" />
+              <input type="number" id="pctBuffer" inputmode="numeric" step="1" min="0" max="100" value="15" autocomplete="off" />
+            </div>
+            <span class="hint">Money held back for surprises — 10–15% is common</span>
+          </div>
+          <p class="pct-total" id="pct-total">Total 100%</p>
+        </div>
+      </div>
+
+      <div class="panel results" id="results">
+        <div class="badges" aria-label="Wedding budget summary">
+          <span class="badge" id="badge-guest"><span class="dot"></span><span class="b-label">Per guest</span><strong id="badge-guest-value">—</strong></span>
+          <span class="badge" id="badge-split"><span class="dot"></span><span class="b-label">Split</span><strong id="badge-split-value">—</strong></span>
+          <span class="badge" id="badge-alloc"><span class="dot"></span><span class="b-label">Allocated</span><strong id="badge-alloc-value">—</strong></span>
+        </div>
+
+        <p class="verdict" id="out-verdict">—</p>
+
+        <div class="drip-highlight">
+          <p class="hl-kicker">Cost per guest</p>
+          <p class="hl-big"><span id="out-per-guest">—</span><span class="hl-pct" id="out-per-guest-badge">—</span></p>
+          <p class="hl-note" id="out-per-guest-note">—</p>
+        </div>
+
+        <div class="res-head"><span class="step">4</span>Budget Split by Category</div>
+        <div class="split-bar" id="wbar" role="img" aria-label="Wedding budget split by category">
+          <div class="seg seg-venue" id="wseg-venue"><span id="wseg-venue-label">Venue</span></div>
+          <div class="seg seg-catering" id="wseg-catering"><span id="wseg-catering-label">Catering</span></div>
+          <div class="seg seg-photo" id="wseg-photo"><span id="wseg-photo-label">Photo</span></div>
+          <div class="seg seg-attire" id="wseg-attire"><span id="wseg-attire-label">Attire</span></div>
+          <div class="seg seg-honeymoon" id="wseg-honeymoon"><span id="wseg-honeymoon-label">Honeymoon</span></div>
+          <div class="seg seg-buffer" id="wseg-buffer"><span id="wseg-buffer-label">Buffer</span></div>
+        </div>
+        <ul class="split-legend">
+          <li><span class="sw sw-venue"></span>Venue <strong id="wlg-venue">—</strong></li>
+          <li><span class="sw sw-catering"></span>Catering &amp; bar <strong id="wlg-catering">—</strong></li>
+          <li><span class="sw sw-photo"></span>Photo &amp; video <strong id="wlg-photo">—</strong></li>
+          <li><span class="sw sw-attire"></span>Attire &amp; beauty <strong id="wlg-attire">—</strong></li>
+          <li><span class="sw sw-honeymoon"></span>Honeymoon <strong id="wlg-honeymoon">—</strong></li>
+          <li><span class="sw sw-buffer"></span>Buffer <strong id="wlg-buffer">—</strong></li>
+        </ul>
+
+        <div class="res-head"><span class="step">5</span>Who Pays — Partner A &amp; Partner B</div>
+        <div class="plan-grid">
+          <article class="plan-card" aria-label="Partner A pays">
+            <div class="plan-top"><span class="plan-name">Partner A pays</span><span class="plan-rule" id="out-a-basis">Equal split</span></div>
+            <div class="plan-big"><span id="out-a-amount">—</span></div>
+            <p class="plan-duration">of the total budget</p>
+            <dl class="plan-rows">
+              <div><dt>Share of budget</dt><dd id="out-a-share">—</dd></div>
+              <div><dt>Per guest</dt><dd id="out-a-perguest">—</dd></div>
+            </dl>
+          </article>
+          <article class="plan-card" aria-label="Partner B pays">
+            <div class="plan-top"><span class="plan-name">Partner B pays</span><span class="plan-rule" id="out-b-basis">Equal split</span></div>
+            <div class="plan-big"><span id="out-b-amount">—</span></div>
+            <p class="plan-duration">of the total budget</p>
+            <dl class="plan-rows">
+              <div><dt>Share of budget</dt><dd id="out-b-share">—</dd></div>
+              <div><dt>Per guest</dt><dd id="out-b-perguest">—</dd></div>
+            </dl>
+          </article>
+        </div>
+        <p class="table-note" id="out-split-note">—</p>
+
+        <div class="res-head"><span class="step">6</span>Category Breakdown</div>
+        <div class="table-wrap" id="breakdown-body"></div>
+        <p class="table-note">Amount = Total budget × Share %. Per guest = Amount ÷ Guests.</p>
+
+        <div class="res-head"><span class="step">7</span>Budget Check</div>
+        <dl class="rows">
+          <div class="row"><dt>Total wedding budget</dt><dd id="out-budget">—</dd></div>
+          <div class="row"><dt>Allocated to categories</dt><dd id="out-allocated">—</dd></div>
+          <div class="row sub"><dt id="out-unallocated-label">Unallocated</dt><dd id="out-unallocated">—</dd></div>
+          <div class="row sub"><dt>Buffer / contingency</dt><dd id="out-buffer">—</dd></div>
+          <div class="row sub"><dt>Venue + catering</dt><dd id="out-venue-catering">—</dd></div>
+        </dl>
+
+        <div class="res-head"><span class="step">8</span>Formula used</div>
+        <div class="formula-box" id="formula-box">
+          <p><code>Cost per guest = Total budget ÷ Guests</code></p>
+          <p><code>Category amount = Total budget × Category % ÷ 100</code></p>
+          <p><code>Income-ratio share A = Income A ÷ (Income A + Income B)</code></p>
+          <p><code>Partner A pays = Total budget × Share A</code></p>
+          <p><code>Unallocated = Total budget − Σ category amounts</code></p>
+        </div>
+
+        <div class="cta-inline">
+          <div>
+            <p class="kicker">Plan the real wedding in Excel</p>
+            <p class="title">Wedding &amp; Newlywed Budget Planner — Expense Split, Gift Ledger &amp; Home Loan — $16</p>
+            <p class="desc">6 sheets · 60-row expense split log · 100-row gift ledger · checklist &amp; home loan simulator — or get it in Bundle B ($29, list $40).</p>
+          </div>
+          <a class="btn btn-gold" href="https://yunhahi.gumroad.com/l/wedding-newlywed-budget-planner" target="_blank" rel="noopener noreferrer">View the planner →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ PRODUCTS / CTA ============================ -->
+    <section class="section" id="tools" aria-labelledby="tools-title">
+      <h2 id="tools-title">Want this in Excel &amp; Google Sheets?</h2>
+      <p class="section-sub">The spreadsheet version tracks budget versus actual for every item, who paid what, the gifts received and the new-home loan — in one workbook you can edit and print.</p>
+      <div class="products">
+        <article class="product">
+          <span class="pill">Wedding Planner · $16</span>
+          <h3>Wedding &amp; Newlywed Budget Planner — Expense Split, Gift Ledger &amp; Home Loan</h3>
+          <p class="price">$16</p>
+          <p class="desc">Six sheets for the wedding and the first year together — budget versus actual, who paid, the gifts received and the new-home loan.</p>
+          <ul>
+            <li>6 sheets: Dashboard, Checklist_Timeline, Expense_Split_Log, Gift_Ledger, Home_Loan_Sim, Guide</li>
+            <li>60-row expense split log — Groom, Bride and Shared, in dollars and share</li>
+            <li>100-row gift ledger with average gift, meal tickets and thank-you tracking</li>
+            <li>Home loan PMT with a 24-month amortisation schedule</li>
+            <li>Excel &amp; Google Sheets compatible, no macros</li>
+          </ul>
+          <a class="btn" href="https://yunhahi.gumroad.com/l/wedding-newlywed-budget-planner" target="_blank" rel="noopener noreferrer">View the planner →</a>
+        </article>
+
+        <article class="product featured">
+          <span class="pill">Best value · Bundle B</span>
+          <h3>Personal &amp; Family Finance Reset Pack — Budget, Debt Payoff &amp; Wedding Planner</h3>
+          <p class="price">$29 <s>$40</s><span class="save">Save $11 · −28%</span></p>
+          <p class="desc">Three workbooks that reset the way your household runs its money: the yearly budget, the debt payoff plan and the wedding or newlywed budget.</p>
+          <ul>
+            <li>2026 Automated Budget &amp; Net Worth Tracker ($12)</li>
+            <li>Debt Payoff &amp; Savings Goal Tracker — Snowball vs Avalanche ($12)</li>
+            <li>Wedding &amp; Newlywed Budget Planner — Expense Split, Gift Ledger &amp; Home Loan ($16)</li>
+            <li>Excel &amp; Google Sheets compatible, no macros</li>
+          </ul>
+          <a class="btn btn-gold" href="https://yunhahi.gumroad.com/l/personal-family-finance-reset-pack" target="_blank" rel="noopener noreferrer">Get Bundle B — $29 →</a>
+        </article>
+
+        <article class="product">
+          <span class="pill">Free web tool</span>
+          <h3>Free 50/30/20 Budget Calculator</h3>
+          <p class="price">$0</p>
+          <p class="desc">Split your monthly take-home pay into needs, wants and savings or debt payoff — custom sliders, a stacked bar and a 12-month projection.</p>
+          <ul>
+            <li>Same style, same browser-only calculator</li>
+            <li>Works offline, no sign-up</li>
+            <li>On yunhahihu-creator.github.io</li>
+          </ul>
+          <a class="btn" href="https://yunhahihu-creator.github.io/budget-50-30-20-calculator.html">Open the budget calculator →</a>
+        </article>
+
+        <article class="product">
+          <span class="pill">Free web tool</span>
+          <h3>Free Emergency Fund Calculator</h3>
+          <p class="price">$0</p>
+          <p class="desc">Set a 3, 6, 9 or 12-month cushion from your essential expenses — see the gap, the months of runway you have now and when you will get there.</p>
+          <ul>
+            <li>Same style, same browser-only calculator</li>
+            <li>Works offline, no sign-up</li>
+            <li>On yunhahihu-creator.github.io</li>
+          </ul>
+          <a class="btn" href="https://yunhahihu-creator.github.io/emergency-fund-calculator.html">Open the emergency fund calculator →</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================ FAQ ============================ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Wedding budget &amp; split calculator — FAQ</h2>
+      <p class="section-sub">How the per-guest cost, the category shares and the partner split are calculated here.</p>
+      <div class="faq">
+        <details open>
+          <summary>How is the cost per guest calculated?</summary>
+          <p class="answer"><code>Cost per guest = total wedding budget ÷ number of guests</code>. With a $30,000 budget and 80 guests, that is <strong>$375 per guest</strong>. The breakdown table also shows each category per guest (for example venue $93.75 per guest at 25%), so you can see which line moves the number most. It is the all-in budget per guest — honeymoon and buffer included — not just the catering plate cost.</p>
+        </details>
+        <details>
+          <summary>What do the category percentages mean — and what is the buffer?</summary>
+          <p class="answer">Each category percentage is a share of the total budget: <code>amount = total budget × percentage ÷ 100</code>. The six shares should add up to 100%. The <strong>buffer</strong> (contingency) is money you hold back for surprises — typically 10–15% of the budget. If your percentages add up to more than 100% the calculator flags the amount you are over budget; if they add up to less, the rest is shown as unallocated.</p>
+        </details>
+        <details>
+          <summary>How does the income-ratio split work?</summary>
+          <p class="answer">In <strong>Equal</strong> mode both partners pay 50% of the budget. In <strong>Income ratio</strong> mode each partner's share is their income divided by the combined income: <code>Share A = Income A ÷ (Income A + Income B)</code>. With incomes of $60,000 and $40,000, Partner A pays 60% and Partner B pays 40% — $18,000 and $12,000 on a $30,000 budget. If both incomes are 0 the calculator falls back to a 50/50 split.</p>
+        </details>
+      </div>
+    </section>
+
+    <p class="disclaimer"><strong>Disclaimer:</strong> For educational &amp; planning purposes only. Wedding costs vary widely by country, city and guest count — use your real quotes. Nothing on this page is financial, tax or investment advice.</p>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© <span id="year">2026</span> Ledger &amp; Edge · Free tools &amp; spreadsheets</span>
+      <span><a href="https://yunhahihu-creator.github.io/budget-50-30-20-calculator.html">Free 50/30/20 Budget Calculator</a> · <a href="https://yunhahihu-creator.github.io/emergency-fund-calculator.html">Free Emergency Fund Calculator</a> · <a href="https://yunhahi.gumroad.com/" target="_blank" rel="noopener noreferrer">Ledger &amp; Edge on Gumroad →</a></span>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* CALC_START */
+    function xlRound(value, digits) {
+      if (typeof value !== 'number' || !isFinite(value)) return NaN;
+      var d = digits || 0;
+      var sign = value < 0 ? -1 : 1;
+      var abs = Math.abs(value);
+      var scaled = Number(abs.toPrecision(15) + 'e' + d);
+      if (!isFinite(scaled)) return NaN;
+      var rounded = Number(Math.round(scaled) + 'e-' + d);
+      return sign * rounded;
+    }
+
+    function numOrNull(v) {
+      if (v === null || v === undefined) return null;
+      if (typeof v === 'string') {
+        v = v.replace(/[,\s$%]/g, '');
+        if (v === '') return null;
+      }
+      var n = typeof v === 'number' ? v : Number(v);
+      return isFinite(n) ? n : null;
+    }
+
+    function clampNum(v, lo, hi) {
+      if (v < lo) return lo;
+      if (v > hi) return hi;
+      return v;
+    }
+
+    var WEDDING_CATS = [
+      { key: 'venue', label: 'Venue', field: 'venuePct', def: 25 },
+      { key: 'catering', label: 'Catering & bar', field: 'cateringPct', def: 30 },
+      { key: 'photo', label: 'Photo & video', field: 'photoPct', def: 10 },
+      { key: 'attire', label: 'Attire & beauty', field: 'attirePct', def: 8 },
+      { key: 'honeymoon', label: 'Honeymoon', field: 'honeymoonPct', def: 12 },
+      { key: 'buffer', label: 'Buffer / contingency', field: 'bufferPct', def: 15 }
+    ];
+
+    // Wedding budget & partner split calculator.
+    // raw: { budget, guests, splitMode, incomeA, incomeB,
+    //        venuePct, cateringPct, photoPct, attirePct, honeymoonPct, bufferPct }
+    function computeWeddingBudget(raw) {
+      raw = raw || {};
+
+      var budget = numOrNull(raw.budget);
+      if (budget === null || budget < 0) budget = 0;
+
+      var gRaw = numOrNull(raw.guests);
+      var guests = (gRaw === null || gRaw < 0) ? 0 : Math.round(gRaw);
+
+      var mode = raw.splitMode === 'income' ? 'income' : 'equal';
+
+      var cats = [];
+      var pctTotal = 0;
+      var allocRaw = 0;
+      var venueCateringRaw = 0;
+      var venueCateringPct = 0;
+      var i;
+      for (i = 0; i < WEDDING_CATS.length; i++) {
+        var c = WEDDING_CATS[i];
+        var p = numOrNull(raw[c.field]);
+        if (p === null) p = c.def;
+        p = clampNum(p, 0, 100);
+        var amtRaw = budget * p / 100;
+        pctTotal += p;
+        allocRaw += amtRaw;
+        if (c.key === 'venue' || c.key === 'catering') {
+          venueCateringRaw += amtRaw;
+          venueCateringPct += p;
+        }
+        cats.push({
+          key: c.key,
+          label: c.label,
+          pct: xlRound(p, 2),
+          amount: xlRound(amtRaw, 2),
+          perGuest: guests > 0 ? xlRound(amtRaw / guests, 2) : null
+        });
+      }
+
+      var shareA = 0.5;
+      var shareB = 0.5;
+      var incomeMissing = false;
+      if (mode === 'income') {
+        var ia = numOrNull(raw.incomeA);
+        var ib = numOrNull(raw.incomeB);
+        if (ia === null || ia < 0) ia = 0;
+        if (ib === null || ib < 0) ib = 0;
+        var incTotal = ia + ib;
+        if (incTotal > 0) {
+          shareA = ia / incTotal;
+          shareB = ib / incTotal;
+        } else {
+          incomeMissing = true;
+        }
+      }
+
+      var perGuestRaw = guests > 0 ? budget / guests : null;
+
+      return {
+        ok: budget > 0,
+        budget: xlRound(budget, 2),
+        guests: guests,
+        perGuest: perGuestRaw === null ? null : xlRound(perGuestRaw, 2),
+        splitMode: mode,
+        shareAPct: xlRound(shareA * 100, 2),
+        shareBPct: xlRound(shareB * 100, 2),
+        amountA: xlRound(budget * shareA, 2),
+        amountB: xlRound(budget * shareB, 2),
+        perGuestA: perGuestRaw === null ? null : xlRound(budget * shareA / guests, 2),
+        perGuestB: perGuestRaw === null ? null : xlRound(budget * shareB / guests, 2),
+        incomeMissing: incomeMissing,
+        pctTotal: xlRound(pctTotal, 2),
+        allocated: xlRound(allocRaw, 2),
+        unallocated: xlRound(budget - allocRaw, 2),
+        overBudget: (allocRaw - budget) > 0.005,
+        venueCatering: xlRound(venueCateringRaw, 2),
+        venueCateringPct: xlRound(venueCateringPct, 2),
+        categories: cats
+      };
+    }
+    /* CALC_END */
+
+    function isNum(v) { return typeof v === 'number' && isFinite(v); }
+    function fmtUsd(v) {
+      if (!isNum(v)) return '—';
+      var sign = v < 0 ? '-' : '';
+      return sign + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtPctTrim(v) {
+      if (!isNum(v)) return '—';
+      return (Math.round(v * 100) / 100) + '%';
+    }
+
+    /* ---------- state ---------- */
+    var state = { splitMode: 'equal' };
+    var CAT_KEYS = ['venue', 'catering', 'photo', 'attire', 'honeymoon', 'buffer'];
+    var CAT_LABELS = { venue: 'Venue', catering: 'Catering', photo: 'Photo', attire: 'Attire', honeymoon: 'Honeymoon', buffer: 'Buffer' };
+    var DEFAULTS = [25, 30, 10, 8, 12, 15];
+
+    var el = {
+      budget: document.getElementById('budget'),
+      guests: document.getElementById('guests'),
+      incomeA: document.getElementById('incomeA'),
+      incomeB: document.getElementById('incomeB')
+    };
+    var pctInputs = {};
+    var pctRanges = {};
+    CAT_KEYS.forEach(function (k) {
+      pctInputs[k] = document.getElementById('pct' + k.charAt(0).toUpperCase() + k.slice(1));
+      pctRanges[k] = document.getElementById('r' + k.charAt(0).toUpperCase() + k.slice(1));
+    });
+    var btnEqual = document.getElementById('split-equal');
+    var btnIncome = document.getElementById('split-income');
+    var incomePane = document.getElementById('income-pane');
+    var chipClassic = document.getElementById('chip-classic');
+    var chipEven = document.getElementById('chip-even');
+
+    var out = {
+      badgeGuest: document.getElementById('badge-guest'),
+      badgeGuestVal: document.getElementById('badge-guest-value'),
+      badgeSplit: document.getElementById('badge-split'),
+      badgeSplitVal: document.getElementById('badge-split-value'),
+      badgeAlloc: document.getElementById('badge-alloc'),
+      badgeAllocVal: document.getElementById('badge-alloc-value'),
+      verdict: document.getElementById('out-verdict'),
+      perGuest: document.getElementById('out-per-guest'),
+      perGuestBadge: document.getElementById('out-per-guest-badge'),
+      perGuestNote: document.getElementById('out-per-guest-note'),
+      pctTotal: document.getElementById('pct-total'),
+      legend: {},
+      segs: {},
+      aBasis: document.getElementById('out-a-basis'),
+      aAmount: document.getElementById('out-a-amount'),
+      aShare: document.getElementById('out-a-share'),
+      aPerGuest: document.getElementById('out-a-perguest'),
+      bBasis: document.getElementById('out-b-basis'),
+      bAmount: document.getElementById('out-b-amount'),
+      bShare: document.getElementById('out-b-share'),
+      bPerGuest: document.getElementById('out-b-perguest'),
+      splitNote: document.getElementById('out-split-note'),
+      breakdownBody: document.getElementById('breakdown-body'),
+      budgetOut: document.getElementById('out-budget'),
+      allocated: document.getElementById('out-allocated'),
+      unallocatedLabel: document.getElementById('out-unallocated-label'),
+      unallocated: document.getElementById('out-unallocated'),
+      buffer: document.getElementById('out-buffer'),
+      venueCatering: document.getElementById('out-venue-catering')
+    };
+    CAT_KEYS.forEach(function (k) {
+      out.segs[k] = { box: document.getElementById('wseg-' + k), label: document.getElementById('wseg-' + k + '-label') };
+      out.legend[k] = document.getElementById('wlg-' + k);
+    });
+
+    function setBadge(box, tone) {
+      box.classList.remove('pass', 'danger', 'gold');
+      if (tone) box.classList.add(tone);
+    }
+
+    function setSeg(segEl, labelEl, sharePct, text) {
+      var w = isNum(sharePct) ? Math.max(0, Math.min(100, sharePct)) : 0;
+      segEl.style.width = w + '%';
+      segEl.classList.toggle('tiny', w < 9);
+      labelEl.textContent = text;
+    }
+
+    function readInputs() {
+      var raw = {
+        budget: el.budget.value,
+        guests: el.guests.value,
+        splitMode: state.splitMode,
+        incomeA: el.incomeA.value,
+        incomeB: el.incomeB.value
+      };
+      CAT_KEYS.forEach(function (k) { raw[k + 'Pct'] = pctInputs[k].value; });
+      return raw;
+    }
+
+    function syncRangesFromNumbers() {
+      CAT_KEYS.forEach(function (k) {
+        var v = numOrNull(pctInputs[k].value);
+        if (v === null) v = 0;
+        pctRanges[k].value = String(Math.round(clampNum(v, 0, 100)));
+      });
+    }
+
+    function syncClassicChip() {
+      var on = true;
+      for (var i = 0; i < CAT_KEYS.length; i++) {
+        var v = numOrNull(pctInputs[CAT_KEYS[i]].value);
+        if (v === null || Math.abs(v - DEFAULTS[i]) > 1e-9) { on = false; break; }
+      }
+      chipClassic.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    function buildBreakdown(res) {
+      var html = '<table class="data"><thead><tr><th>Category</th><th>Share</th><th>Amount</th><th>Per guest</th></tr></thead><tbody>';
+      res.categories.forEach(function (c) {
+        html += '<tr><td>' + c.label + '</td><td>' + fmtPctTrim(c.pct) + '</td><td>' + fmtUsd(c.amount) + '</td><td>' + (c.perGuest === null ? '—' : fmtUsd(c.perGuest)) + '</td></tr>';
+      });
+      html += '<tr class="total-row"><td>Allocated</td><td>' + fmtPctTrim(res.pctTotal) + '</td><td>' + fmtUsd(res.allocated) + '</td><td>' + (res.perGuest === null ? '—' : fmtUsd(res.allocated / res.guests)) + '</td></tr>';
+      var lastLabel = res.overBudget ? 'Over budget' : 'Unallocated';
+      html += '<tr><td>' + lastLabel + '</td><td>' + (res.overBudget ? fmtPctTrim(res.pctTotal - 100) : fmtPctTrim(Math.max(0, 100 - res.pctTotal))) + '</td><td>' + fmtUsd(res.unallocated) + '</td><td>' + (res.perGuest === null ? '—' : fmtUsd(res.unallocated / res.guests)) + '</td></tr>';
+      html += '</tbody></table>';
+      out.breakdownBody.innerHTML = html;
+    }
+
+    function update() {
+      syncRangesFromNumbers();
+      var res = computeWeddingBudget(readInputs());
+      syncClassicChip();
+
+      var splitText = fmtPctTrim(res.shareAPct) + ' / ' + fmtPctTrim(res.shareBPct);
+      out.badgeGuestVal.textContent = res.perGuest === null ? '—' : fmtUsd(res.perGuest);
+      out.badgeSplitVal.textContent = splitText;
+      out.badgeAllocVal.textContent = res.overBudget ? fmtPctTrim(res.pctTotal) + ' ▲' : fmtPctTrim(res.pctTotal);
+      setBadge(out.badgeGuest, res.ok && res.perGuest !== null ? 'gold' : null);
+      setBadge(out.badgeSplit, res.ok ? 'gold' : null);
+      setBadge(out.badgeAlloc, res.overBudget ? 'danger' : (Math.abs(res.pctTotal - 100) < 0.005 ? 'pass' : 'gold'));
+
+      if (Math.abs(res.pctTotal - 100) < 0.005) {
+        out.pctTotal.textContent = 'Total ' + fmtPctTrim(res.pctTotal);
+        out.pctTotal.className = 'pct-total';
+      } else if (res.pctTotal > 100) {
+        out.pctTotal.textContent = 'Total ' + fmtPctTrim(res.pctTotal) + ' — ' + fmtPctTrim(res.pctTotal - 100) + ' over 100%';
+        out.pctTotal.className = 'pct-total danger';
+      } else {
+        out.pctTotal.textContent = 'Total ' + fmtPctTrim(res.pctTotal) + ' — ' + fmtPctTrim(100 - res.pctTotal) + ' not yet allocated';
+        out.pctTotal.className = 'pct-total gold';
+      }
+
+      if (!res.ok) {
+        out.verdict.textContent = 'Enter your total wedding budget to see the per-guest cost and the split.';
+        out.verdict.className = 'verdict muted';
+      } else if (res.splitMode === 'equal') {
+        out.verdict.textContent = 'A ' + fmtUsd(res.budget) + ' wedding for ' + res.guests + ' guests costs ' + (res.perGuest === null ? '—' : fmtUsd(res.perGuest)) + ' per guest. Partner A pays ' + fmtUsd(res.amountA) + ' and Partner B pays ' + fmtUsd(res.amountB) + ' — an equal 50/50 split.';
+        out.verdict.className = 'verdict';
+      } else if (res.incomeMissing) {
+        out.verdict.textContent = 'A ' + fmtUsd(res.budget) + ' wedding for ' + res.guests + ' guests costs ' + (res.perGuest === null ? '—' : fmtUsd(res.perGuest)) + ' per guest. Both incomes are 0, so the split falls back to 50/50: ' + fmtUsd(res.amountA) + ' each.';
+        out.verdict.className = 'verdict';
+      } else {
+        out.verdict.textContent = 'A ' + fmtUsd(res.budget) + ' wedding for ' + res.guests + ' guests costs ' + (res.perGuest === null ? '—' : fmtUsd(res.perGuest)) + ' per guest. By income, Partner A pays ' + fmtUsd(res.amountA) + ' (' + fmtPctTrim(res.shareAPct) + ') and Partner B pays ' + fmtUsd(res.amountB) + ' (' + fmtPctTrim(res.shareBPct) + ').';
+        out.verdict.className = 'verdict';
+      }
+
+      out.perGuest.textContent = res.perGuest === null ? '—' : fmtUsd(res.perGuest);
+      out.perGuestBadge.textContent = res.guests + (res.guests === 1 ? ' guest' : ' guests');
+      out.perGuestNote.textContent = res.perGuest === null
+        ? 'Enter a guest count to see the per-guest cost.'
+        : 'Total budget ' + fmtUsd(res.budget) + ' ÷ ' + res.guests + ' guests = ' + fmtUsd(res.perGuest) + ' per guest — all-in, including honeymoon and buffer.';
+
+      CAT_KEYS.forEach(function (k, idx) {
+        var c = res.categories[idx];
+        setSeg(out.segs[k].box, out.segs[k].label, c.pct, CAT_LABELS[k] + ' ' + fmtPctTrim(c.pct) + '%');
+        out.legend[k].textContent = fmtPctTrim(c.pct) + ' · ' + fmtUsd(c.amount);
+      });
+
+      out.aAmount.textContent = fmtUsd(res.amountA);
+      out.aShare.textContent = fmtPctTrim(res.shareAPct);
+      out.aPerGuest.textContent = res.perGuestA === null ? '—' : fmtUsd(res.perGuestA);
+      out.bAmount.textContent = fmtUsd(res.amountB);
+      out.bShare.textContent = fmtPctTrim(res.shareBPct);
+      out.bPerGuest.textContent = res.perGuestB === null ? '—' : fmtUsd(res.perGuestB);
+      if (res.splitMode === 'equal') {
+        out.aBasis.textContent = 'Equal split';
+        out.bBasis.textContent = 'Equal split';
+        out.splitNote.textContent = 'Both partners pay the same share. Switch to Income ratio above to split the budget by what each partner earns.';
+      } else if (res.incomeMissing) {
+        out.aBasis.textContent = 'Fallback 50/50';
+        out.bBasis.textContent = 'Fallback 50/50';
+        out.splitNote.textContent = 'Both incomes are 0 — enter the two incomes above to split by income ratio.';
+      } else {
+        out.aBasis.textContent = 'Income share';
+        out.bBasis.textContent = 'Income share';
+        out.splitNote.textContent = 'Each partner pays in proportion to income: Partner A ' + fmtPctTrim(res.shareAPct) + ' · Partner B ' + fmtPctTrim(res.shareBPct) + '.';
+      }
+
+      buildBreakdown(res);
+
+      out.budgetOut.textContent = fmtUsd(res.budget);
+      out.allocated.textContent = fmtUsd(res.allocated) + ' (' + fmtPctTrim(res.pctTotal) + ')';
+      out.unallocatedLabel.textContent = res.overBudget ? 'Over budget' : 'Unallocated';
+      out.unallocated.textContent = fmtUsd(res.unallocated);
+      out.buffer.textContent = fmtUsd(res.categories[5].amount) + ' (' + fmtPctTrim(res.categories[5].pct) + ')';
+      out.venueCatering.textContent = fmtUsd(res.venueCatering) + ' (' + fmtPctTrim(res.venueCateringPct) + ')';
+
+      return res;
+    }
+
+    function setSplitMode(m) {
+      state.splitMode = m === 'income' ? 'income' : 'equal';
+      btnEqual.setAttribute('aria-checked', state.splitMode === 'equal' ? 'true' : 'false');
+      btnIncome.setAttribute('aria-checked', state.splitMode === 'income' ? 'true' : 'false');
+      incomePane.hidden = state.splitMode !== 'income';
+      update();
+    }
+
+    function setPcts(arr) {
+      CAT_KEYS.forEach(function (k, i) { pctInputs[k].value = String(arr[i]); });
+      update();
+    }
+
+    function normalizePcts() {
+      var vals = CAT_KEYS.map(function (k) {
+        var v = numOrNull(pctInputs[k].value);
+        return v === null ? 0 : clampNum(v, 0, 100);
+      });
+      var sum = vals.reduce(function (a, b) { return a + b; }, 0);
+      if (sum <= 0) { setPcts(DEFAULTS); return; }
+      var scaled = vals.map(function (v) { return Math.round(v / sum * 100); });
+      var diff = 100 - scaled.reduce(function (a, b) { return a + b; }, 0);
+      if (diff !== 0) {
+        var idx = 0;
+        for (var i = 1; i < scaled.length; i++) if (scaled[i] > scaled[idx]) idx = i;
+        scaled[idx] += diff;
+      }
+      setPcts(scaled);
+    }
+
+    /* ---------- events ---------- */
+    CAT_KEYS.forEach(function (k) {
+      pctRanges[k].addEventListener('input', function () {
+        pctInputs[k].value = pctRanges[k].value;
+        update();
+      });
+      pctInputs[k].addEventListener('input', update);
+      pctInputs[k].addEventListener('change', update);
+    });
+
+    [el.budget, el.guests, el.incomeA, el.incomeB].forEach(function (input) {
+      input.addEventListener('input', update);
+      input.addEventListener('change', update);
+    });
+
+    btnEqual.addEventListener('click', function () { setSplitMode('equal'); });
+    btnIncome.addEventListener('click', function () { setSplitMode('income'); });
+    [btnEqual, btnIncome].forEach(function (b) {
+      b.addEventListener('keydown', function (ev) {
+        if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+          ev.preventDefault();
+          setSplitMode(state.splitMode === 'equal' ? 'income' : 'equal');
+          (state.splitMode === 'equal' ? btnEqual : btnIncome).focus();
+        }
+      });
+    });
+
+    chipClassic.addEventListener('click', function () { setPcts(DEFAULTS); });
+    chipEven.addEventListener('click', normalizePcts);
+
+    var yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+    window.LedgerEdgeWeddingBudget = {
+      computeWeddingBudget: computeWeddingBudget,
+      xlRound: xlRound,
+      update: update,
+      setSplitMode: setSplitMode,
+      normalizePcts: normalizePcts
+    };
+
+    update();
+  })();
+  </script>
+</body>
+</html>

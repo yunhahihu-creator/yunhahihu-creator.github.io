@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free 50/30/20 Budget Calculator — Needs, Wants &amp; Savings Split | Ledger &amp; Edge</title>
+  <meta name="description" content="Free 50/30/20 budget calculator: enter your monthly take-home pay to see how much goes to needs (housing and essentials), wants, and savings or debt payoff — with custom percentage sliders, a visual split bar, an optional actual-spending check and a 12-month projection. No sign-up, nothing sent to a server." />
+  <link rel="canonical" href="https://yunhahihu-creator.github.io/budget-50-30-20-calculator.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ledger &amp; Edge" />
+  <meta property="og:title" content="Free 50/30/20 Budget Calculator — Needs, Wants &amp; Savings Split" />
+  <meta property="og:description" content="See your monthly take-home pay split into needs, wants and savings or debt payoff — custom sliders, a stacked bar, actual vs target and a 12-month projection." />
+  <meta property="og:url" content="https://yunhahihu-creator.github.io/budget-50-30-20-calculator.html" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Free 50/30/20 Budget Calculator — Needs, Wants &amp; Savings Split" />
+  <meta name="twitter:description" content="Split your take-home pay into needs (50%), wants (30%) and savings or debt payoff (20%) — or drag the sliders to your own rule. No sign-up, works offline." />
+  <meta name="theme-color" content="#0f172a" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "50/30/20 Budget Calculator — Needs, Wants & Savings Split",
+        "url": "https://yunhahihu-creator.github.io/budget-50-30-20-calculator.html",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Works offline in any modern browser",
+        "description": "Free calculator that splits monthly take-home pay into needs, wants and savings or debt payoff with the 50/30/20 rule or custom percentages, shows a stacked split bar, compares actual spending with the targets and projects 12 months.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": { "@type": "Organization", "name": "Ledger & Edge" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does the 50/30/20 budget rule work?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Take your monthly take-home pay (after tax and retirement contributions) and split it three ways: 50% to needs (housing, utilities, groceries, insurance, minimum debt payments, transport), 30% to wants (dining out, travel, subscriptions, shopping, hobbies) and 20% to savings and extra debt payoff. For example, $5,000 a month becomes $2,500 needs, $1,500 wants and $1,000 savings. Annual figures are simply the monthly amount x 12." }
+          },
+          {
+            "@type": "Question",
+            "name": "What counts as a need, a want and savings or debt payoff?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Needs are the bills you must pay to live and work: rent or mortgage, utilities, groceries, insurance, transport, childcare and minimum debt payments. Wants are optional: dining out, travel, streaming and subscriptions, shopping and hobbies. Savings and debt payoff is the 20% bucket: emergency fund, extra payments above the minimum, retirement or investing and a house fund. If one expense sits in the middle, pick the bucket that matches your intent and stay consistent." }
+          },
+          {
+            "@type": "Question",
+            "name": "What if my percentages don't add up to 100% or my housing costs are higher?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The calculator accepts any three percentages. When they do not add up to 100, each share is scaled to the total you entered (50/30/20 with one slider at 0 becomes 62.5/37.5/0), so the three amounts always add up to your take-home pay. In high-cost cities the 50% needs share is often not realistic — the 60/20/20 and 70/20/10 presets are common adjustments, and the goal is to keep the savings share as high as your rent allows." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+
+    :root {
+      --bg: #0f172a;
+      --bg-deep: #0b1220;
+      --panel: #1e293b;
+      --panel-2: #172338;
+      --line: #334155;
+      --line-soft: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --muted-2: #cbd5e1;
+      --gold: #eab308;
+      --gold-2: #facc15;
+      --gold-ink: #0f172a;
+      --input-bg: #fef3c7;
+      --input-text: #0f172a;
+      --ok: #4ade80;
+      --danger: #f87171;
+      --warn: #fb923c;
+      --neutral: #94a3b8;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(1100px 560px at 50% -220px, #1e293b 0%, #0f172a 58%, #0b1220 100%) #0b1220;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: var(--gold-2); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    /* header */
+    .site-header { border-bottom: 1px solid var(--line-soft); background: rgba(15, 23, 42, 0.72); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; letter-spacing: -0.01em; font-size: 18px; }
+    .brand svg { width: 28px; height: 28px; display: block; }
+    .brand .amp { color: var(--gold); }
+    .header-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(234, 179, 8, 0.4); background: rgba(234, 179, 8, 0.08); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+    .header-nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .header-nav a { font-size: 12.5px; font-weight: 700; color: var(--muted-2); text-decoration: none; }
+    .header-nav a:hover { color: var(--gold-2); }
+
+    /* hero */
+    .hero { padding: 38px 0 18px; }
+    .eyebrow { margin: 0 0 10px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+    h1 { margin: 0 0 12px; font-size: clamp(28px, 4.4vw, 42px); line-height: 1.12; letter-spacing: -0.025em; font-weight: 800; }
+    h1 .accent { color: var(--gold); }
+    .hero p.sub { margin: 0; color: var(--muted); font-size: 16px; max-width: 780px; }
+
+    /* calculator layout */
+    .calc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: 20px; align-items: start; margin-top: 16px; }
+    .panel { background: linear-gradient(180deg, #1e293b 0%, #182338 100%); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); min-width: 0; }
+    .group + .group { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+    .group-title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 14px; font-weight: 800; letter-spacing: 0.01em; color: var(--gold-2); }
+    .group-title .step { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.12); color: var(--gold-2); font-size: 12px; font-weight: 800; flex: none; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid2 + .grid2 { margin-top: 12px; }
+    .field { min-width: 0; }
+    .field label, .field .label { display: block; font-size: 12px; font-weight: 700; color: var(--muted-2); margin-bottom: 4px; letter-spacing: 0.01em; }
+    .field .hint { display: block; margin-top: 5px; font-size: 11.5px; color: var(--muted); }
+    .field input[type="number"], .field input[type="text"] {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--input-text);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 15.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-family: inherit;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+    .field input[type="number"]::-webkit-outer-spin-button,
+    .field input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .field input:focus { outline: none; border-color: var(--gold-2); box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.32); }
+    .field input::placeholder { color: rgba(15, 23, 42, 0.42); font-weight: 600; }
+
+    /* period slider */
+    .range-field { margin-top: 12px; }
+    .range-row { display: flex; align-items: center; gap: 12px; }
+    .range-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--gold); height: 28px; cursor: pointer; }
+    .range-row input[type="number"] { width: 84px; flex: none; text-align: center; }
+
+    /* DRIP toggle */
+    .toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .toggle-btn { appearance: none; text-align: left; cursor: pointer; font: inherit; padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--line); background: #0f172a; color: var(--muted-2); display: flex; flex-direction: column; gap: 2px; }
+    .toggle-btn strong { font-size: 14px; font-weight: 800; letter-spacing: 0.02em; }
+    .toggle-btn span { font-size: 11.5px; color: var(--muted); }
+    .toggle-btn:hover { border-color: rgba(234, 179, 8, 0.5); }
+    .toggle-btn[aria-checked="true"] { border-color: var(--gold); background: linear-gradient(180deg, rgba(234, 179, 8, 0.18), rgba(234, 179, 8, 0.07)); color: var(--gold-2); }
+    .toggle-btn[aria-checked="true"] span { color: var(--muted-2); }
+    .toggle-btn:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+    .debt-note { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+
+    /* results */
+    .results { position: sticky; top: 14px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--neutral); background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.26); white-space: nowrap; }
+    .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+    .badge .b-label { opacity: 0.78; font-weight: 600; }
+    .badge strong { font-weight: 800; letter-spacing: 0.02em; }
+    .badge.pass { color: #4ade80; background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.38); }
+    .badge.danger { color: #f87171; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); }
+    .badge.gold { color: var(--gold-2); background: rgba(234, 179, 8, 0.14); border-color: rgba(234, 179, 8, 0.45); }
+
+    .verdict { margin: 0 0 14px; padding: 11px 14px; border: 1px solid rgba(234, 179, 8, 0.42); border-radius: 12px; background: linear-gradient(90deg, rgba(234, 179, 8, 0.14), rgba(234, 179, 8, 0.05)); color: var(--gold-2); font-size: 14.5px; font-weight: 800; line-height: 1.45; }
+    .verdict.muted { color: var(--muted); font-weight: 700; background: rgba(148, 163, 184, 0.07); border-color: var(--line); }
+
+    /* DRIP effect highlight */
+    .drip-highlight { margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(234, 179, 8, 0.5); background: linear-gradient(120deg, rgba(234, 179, 8, 0.16), rgba(234, 179, 8, 0.04)); }
+    .drip-highlight .hl-kicker { margin: 0 0 4px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+    .drip-highlight .hl-big { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-family: var(--mono); font-size: clamp(26px, 4.2vw, 36px); font-weight: 800; color: var(--gold-2); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .drip-highlight .hl-pct { font-size: 0.55em; padding: 3px 9px; border-radius: 999px; background: rgba(234, 179, 8, 0.2); border: 1px solid rgba(234, 179, 8, 0.5); white-space: nowrap; }
+    .drip-highlight .hl-note { margin: 6px 0 0; font-size: 12px; color: var(--muted-2); }
+
+    .res-head { display: flex; align-items: center; gap: 9px; margin: 16px 0 6px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .res-head:first-of-type { margin-top: 0; }
+    .res-head .step { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.12); color: var(--gold-2); font-size: 11px; font-weight: 800; flex: none; }
+    .rows { margin: 0; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 2px; border-bottom: 1px solid var(--line-soft); }
+    .row:last-child { border-bottom: 0; }
+    .row dt { margin: 0; color: var(--muted-2); font-size: 13.5px; font-weight: 600; }
+    .row dd { margin: 0; font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .row.sub dd { font-size: 14px; color: var(--muted); }
+
+    /* DRIP ON / OFF cards */
+    .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+    .plan-card { border: 1px solid var(--line); border-radius: 14px; background: #0f172a; padding: 14px; min-width: 0; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+    .plan-card.selected { border-color: rgba(234, 179, 8, 0.75); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.25); background: #101c33; }
+    .plan-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .plan-name { font-size: 14px; font-weight: 800; color: var(--gold-2); }
+    .plan-rule { font-size: 11px; color: var(--muted); }
+    .plan-big { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; font-family: var(--mono); font-size: clamp(19px, 2.1vw, 25px); font-weight: 800; line-height: 1.15; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .plan-duration { margin: 2px 0 8px; font-size: 12px; color: var(--muted); }
+    .plan-rows { margin: 0; padding: 8px 0 0; border-top: 1px solid var(--line-soft); }
+    .plan-rows div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 3px 0; }
+    .plan-rows dt { margin: 0; font-size: 12px; color: var(--muted); }
+    .plan-rows dd { margin: 0; font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* chart */
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 2px 0 6px; font-size: 12px; color: var(--muted-2); font-weight: 600; }
+    .chart-legend .sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--gold); vertical-align: middle; margin-right: 6px; }
+    .chart-legend .sw.off { border-top: 3px dashed var(--muted); }
+    .chart-wrap { border: 1px solid var(--line); border-radius: 12px; background: #0b1426; padding: 8px 6px 2px; }
+    .chart-wrap svg { display: block; width: 100%; height: auto; }
+
+    /* tables */
+    .table-wrap { margin-top: 10px; max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+    table.data { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+    table.data th, table.data td { padding: 6px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line-soft); }
+    table.data th:first-child, table.data td:first-child { text-align: left; }
+    table.data thead th { position: sticky; top: 0; background: #111c30; color: var(--muted); font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+    table.data td { font-family: var(--mono); color: var(--muted-2); }
+    table.data tbody tr:last-child td { border-bottom: 0; }
+    table.data td:first-child { font-family: inherit; font-weight: 700; color: var(--muted); }
+    table.data tr.total-row td { color: var(--gold-2); font-weight: 800; background: rgba(234, 179, 8, 0.07); }
+    .table-note { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); }
+    details.sched { margin-top: 10px; border-top: 1px dashed var(--line-soft); padding-top: 10px; }
+    details.sched summary { cursor: pointer; list-style: none; font-size: 12.5px; font-weight: 700; color: var(--muted-2); display: flex; align-items: center; gap: 6px; }
+    details.sched summary::-webkit-details-marker { display: none; }
+    details.sched summary::before { content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); color: var(--gold-2); font-size: 12px; line-height: 1; flex: none; }
+    details.sched[open] summary::before { content: "–"; }
+    details.sched summary:hover { color: var(--gold-2); }
+
+    /* inline CTA under results */
+    .cta-inline { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: #0f172a; border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .cta-inline .kicker { margin: 0 0 2px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+    .cta-inline .title { margin: 0; font-size: 15px; font-weight: 800; }
+    .cta-inline .desc { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap; border: 1px solid rgba(234, 179, 8, 0.5); color: var(--gold-2); background: rgba(234, 179, 8, 0.08); transition: transform 0.12s ease, background 0.12s ease; }
+    .btn:hover { background: rgba(234, 179, 8, 0.18); transform: translateY(-1px); }
+    .btn-gold { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+    .btn-gold:hover { background: var(--gold-2); }
+
+    /* products */
+    .section { padding-top: 46px; }
+    .section h2 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.02em; font-weight: 800; }
+    .section .section-sub { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+    .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .product { position: relative; display: flex; flex-direction: column; background: linear-gradient(180deg, #1e293b 0%, #182338 100%); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+    .product.featured { border-color: rgba(234, 179, 8, 0.6); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.18), 0 18px 44px rgba(0, 0, 0, 0.32); }
+    .product .pill { display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-2); background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.35); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
+    .product h3 { margin: 0 0 4px; font-size: 17px; line-height: 1.3; font-weight: 800; letter-spacing: -0.01em; }
+    .product .price { margin: 0 0 10px; font-size: 24px; font-weight: 800; font-family: var(--mono); color: var(--gold-2); }
+    .product .price s { color: var(--muted); font-size: 15px; font-weight: 600; margin-left: 6px; }
+    .product .price .save { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-family: inherit; font-size: 11.5px; font-weight: 800; color: #052e16; background: var(--ok); vertical-align: 3px; }
+    .product p.desc { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+    .product ul { margin: 0 0 16px; padding: 0 0 0 18px; color: var(--muted-2); font-size: 13px; }
+    .product ul li { margin-bottom: 4px; }
+    .product .btn { margin-top: auto; width: 100%; }
+
+    /* FAQ */
+    .faq { display: grid; gap: 10px; }
+    .faq details { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 0 18px; }
+    .faq summary { cursor: pointer; list-style: none; padding: 15px 0; font-size: 15.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; color: var(--gold); font-size: 20px; font-weight: 700; line-height: 1; flex: none; }
+    .faq details[open] summary::after { content: "–"; }
+    .faq .answer { padding: 0 0 16px; color: var(--muted); font-size: 14px; margin: 0; }
+    .faq .answer code { font-family: var(--mono); font-size: 12.5px; color: var(--gold-2); background: rgba(234, 179, 8, 0.08); padding: 1px 5px; border-radius: 5px; }
+
+    /* disclaimer + footer */
+    .disclaimer { margin-top: 34px; padding: 16px 18px; border-radius: 14px; border: 1px dashed var(--line); background: rgba(15, 23, 42, 0.55); color: var(--muted); font-size: 12.5px; }
+    .disclaimer strong { color: var(--muted-2); }
+    footer { margin-top: 30px; border-top: 1px solid var(--line-soft); padding: 22px 0 34px; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+    .footer-inner a { color: var(--gold-2); text-decoration: none; }
+    .footer-inner a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .calc-grid { grid-template-columns: minmax(0, 1fr); }
+      .results { position: static; }
+      .products { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .plan-grid { grid-template-columns: 1fr; }
+      .products { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .wrap { padding: 0 14px; }
+      .hero { padding: 26px 0 14px; }
+      .panel { padding: 16px; border-radius: 16px; }
+      .row dd { font-size: 15px; }
+      .grid2 { gap: 9px; }
+      .field label { font-size: 11.5px; }
+      .cta-inline { flex-direction: column; align-items: stretch; }
+      .cta-inline .btn { width: 100%; }
+      .header-tag { display: none; }
+      .header-nav { display: none; }
+      .toggle-btn { padding: 10px 11px; }
+      .row { flex-wrap: wrap; }
+      .row dd { white-space: normal; }
+      .plan-rows div { flex-direction: column; align-items: flex-start; gap: 0; }
+      .plan-rows dd { white-space: normal; }
+    }
+    @media (min-width: 901px) and (max-height: 860px) {
+      .results { position: static; }
+    }
+  
+
+    /* ---- Bundle B additions (shared by the three Bundle B calculators) ---- */
+    .stack-gap { margin-top: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+    .chip { appearance: none; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--muted-2); background: #0f172a; border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 12px; transition: border-color 0.12s ease, background 0.12s ease; }
+    .chip:hover { border-color: rgba(234, 179, 8, 0.5); }
+    .chip[aria-pressed="true"] { border-color: var(--gold); background: rgba(234, 179, 8, 0.16); color: var(--gold-2); }
+    .chip:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+    .field select { width: 100%; background: var(--input-bg); color: var(--input-text); border: 1.5px solid var(--gold); border-radius: 10px; padding: 9px 11px; font-size: 15.5px; font-weight: 700; font-family: inherit; }
+    .field select:focus { outline: none; border-color: var(--gold-2); box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.32); }
+    .mode-pane[hidden] { display: none; }
+    .formula-box { margin-top: 8px; border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; background: rgba(15, 23, 42, 0.55); color: var(--muted-2); font-size: 12.5px; line-height: 1.65; }
+    .formula-box p { margin: 0 0 8px; }
+    .formula-box p:last-child { margin-bottom: 0; }
+    .formula-box code { font-family: var(--mono); font-size: 11.5px; color: var(--gold-2); background: rgba(234, 179, 8, 0.08); padding: 1px 5px; border-radius: 5px; white-space: normal; overflow-wrap: anywhere; }
+    .hl-pct { font-size: 0.42em; }
+    .target-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+    .target-card { border: 1px solid var(--line); border-radius: 14px; background: #0f172a; padding: 14px; min-width: 0; }
+    .target-card .tc-label { margin: 0 0 4px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+    .target-card .tc-big { margin: 0; font-family: var(--mono); font-size: clamp(20px, 2.4vw, 27px); font-weight: 800; color: var(--gold-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.15; }
+    .target-card .tc-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    .cat-list { margin: 10px 0 0; padding: 0 0 0 16px; color: var(--muted); font-size: 12px; }
+    .cat-list li { margin-bottom: 2px; }
+    .plan-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .plan-card .pct-live { color: var(--gold-2); }
+
+    /* stacked split bar (pure CSS, widths set by JS) */
+    .split-bar { display: flex; width: 100%; height: 42px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #0f172a; margin-top: 6px; }
+    .split-bar .seg { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #0f172a; transition: width 0.2s ease; }
+    .split-bar .seg span { padding: 0 4px; overflow: hidden; text-overflow: ellipsis; }
+    .split-bar .seg.tiny span { display: none; }
+    .seg-needs { background: #60a5fa; }
+    .seg-wants { background: #fb923c; }
+    .seg-savings { background: #4ade80; }
+    .seg-unassigned { background: #475569; color: #e2e8f0; }
+    .seg-venue { background: #60a5fa; }
+    .seg-catering { background: #34d399; }
+    .seg-photo { background: #fbbf24; }
+    .seg-attire { background: #f472b6; }
+    .seg-honeymoon { background: #a78bfa; }
+    .seg-buffer { background: #94a3b8; }
+    .bar-title { margin: 12px 0 0; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .split-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--muted-2); font-weight: 600; }
+    .split-legend li { display: inline-flex; align-items: center; gap: 6px; }
+    .split-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+    .split-legend strong { color: var(--text); font-family: var(--mono); font-weight: 700; }
+    .sw-needs, .sw-venue { background: #60a5fa; }
+    .sw-wants { background: #fb923c; }
+    .sw-savings { background: #4ade80; }
+    .sw-unassigned { background: #475569; }
+    .sw-catering { background: #34d399; }
+    .sw-photo { background: #fbbf24; }
+    .sw-attire { background: #f472b6; }
+    .sw-honeymoon { background: #a78bfa; }
+    .sw-buffer { background: #94a3b8; }
+
+    /* progress bar */
+    .progress { width: 100%; height: 18px; border-radius: 999px; background: #0f172a; border: 1px solid var(--line); overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #eab308, #facc15); width: 0%; transition: width 0.2s ease; }
+    .progress-fill.full { background: linear-gradient(90deg, #22c55e, #4ade80); }
+
+    /* percent total pill + small actions */
+    .pct-total { display: inline-flex; align-items: center; gap: 7px; margin: 2px 0 0; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--neutral); background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.26); }
+    .pct-total.gold { color: var(--gold-2); background: rgba(234, 179, 8, 0.14); border-color: rgba(234, 179, 8, 0.45); }
+    .pct-total.danger { color: #f87171; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); }
+    .row-note { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .plan-grid.three { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .target-grid { grid-template-columns: 1fr; }
+      .plan-grid.three { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .stack-gap { margin-top: 10px; }
+      .chip { padding: 7px 10px; font-size: 12px; }
+      .split-bar { height: 36px; }
+    }
+  
+
+  </style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Ledger &amp; Edge — back to top">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#eab308"/>
+          <path d="M8 21.5l5-5 3.5 3 7-8" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="23.5" cy="11.5" r="1.8" fill="#0f172a"/>
+        </svg>
+        <span>Ledger <span class="amp">&amp;</span> Edge</span>
+      </a>
+      <nav class="header-nav" aria-label="More free tools">
+        <a href="https://yunhahihu-creator.github.io/emergency-fund-calculator.html">Emergency Fund Calculator</a>
+        <a href="https://yunhahihu-creator.github.io/wedding-budget-split-calculator.html">Wedding Budget &amp; Split Calculator</a>
+      </nav>
+      <span class="header-tag">Free Tool · No Sign-up</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Free 50/30/20 Budget Calculator</p>
+      <h1>50/30/20 Budget Calculator — <span class="accent">Where Every Dollar Goes</span></h1>
+      <p class="sub">Enter your monthly take-home pay to see the 50/30/20 split for needs, wants and savings or debt payoff — then drag the sliders to make your own rule, check it against what you actually spend, and project the next 12 months. Everything is calculated in your browser; nothing is sent anywhere.</p>
+    </section>
+
+    <div class="calc-grid" aria-label="50/30/20 budget calculator">
+      <div class="panel inputs">
+        <div class="group">
+          <h2 class="group-title"><span class="step">1</span>Your Take-Home Pay</h2>
+          <div class="field">
+            <label for="income">Monthly take-home pay ($)</label>
+            <input type="number" id="income" inputmode="decimal" step="any" min="0" value="5000" placeholder="5000" autocomplete="off" />
+            <span class="hint">After tax, health insurance and retirement contributions — the money that actually lands in your account</span>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2 class="group-title"><span class="step">2</span>Your Split — Drag the Sliders</h2>
+          <div class="chips" role="group" aria-label="Split presets">
+            <button type="button" class="chip" data-needs="50" data-wants="30" data-savings="20" aria-pressed="true">50/30/20 · classic</button>
+            <button type="button" class="chip" data-needs="60" data-wants="20" data-savings="20" aria-pressed="false">60/20/20 · higher rent</button>
+            <button type="button" class="chip" data-needs="70" data-wants="20" data-savings="10" aria-pressed="false">70/20/10 · high cost of living</button>
+            <button type="button" class="chip" data-needs="50" data-wants="20" data-savings="30" aria-pressed="false">50/20/30 · save more</button>
+          </div>
+          <div class="field range-field">
+            <label for="needsPct">Needs — housing &amp; essentials (%)</label>
+            <div class="range-row">
+              <input type="range" id="needsRange" min="0" max="100" step="1" value="50" aria-label="Needs percent slider" />
+              <input type="number" id="needsPct" inputmode="numeric" step="1" min="0" max="100" value="50" autocomplete="off" />
+            </div>
+            <span class="hint">Rent or mortgage, utilities, groceries, insurance, transport, childcare, minimum debt payments</span>
+          </div>
+          <div class="field range-field">
+            <label for="wantsPct">Wants — lifestyle (%)</label>
+            <div class="range-row">
+              <input type="range" id="wantsRange" min="0" max="100" step="1" value="30" aria-label="Wants percent slider" />
+              <input type="number" id="wantsPct" inputmode="numeric" step="1" min="0" max="100" value="30" autocomplete="off" />
+            </div>
+            <span class="hint">Dining out, travel, subscriptions, shopping, hobbies, gifts</span>
+          </div>
+          <div class="field range-field">
+            <label for="savingsPct">Savings &amp; debt payoff (%)</label>
+            <div class="range-row">
+              <input type="range" id="savingsRange" min="0" max="100" step="1" value="20" aria-label="Savings percent slider" />
+              <input type="number" id="savingsPct" inputmode="numeric" step="1" min="0" max="100" value="20" autocomplete="off" />
+            </div>
+            <span class="hint">Emergency fund, extra debt payoff, retirement or investing, a house fund</span>
+          </div>
+          <p class="pct-total" id="pct-total">Total 100%</p>
+        </div>
+
+        <div class="group">
+          <h2 class="group-title"><span class="step">3</span>Check Against Actual Spending (optional)</h2>
+          <div class="grid2">
+            <div class="field">
+              <label for="actualNeeds">Actual needs ($)</label>
+              <input type="number" id="actualNeeds" inputmode="decimal" step="any" min="0" value="" placeholder="2500" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="actualWants">Actual wants ($)</label>
+              <input type="number" id="actualWants" inputmode="decimal" step="any" min="0" value="" placeholder="1500" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="actualSavings">Actually saved or paid to debt ($)</label>
+              <input type="number" id="actualSavings" inputmode="decimal" step="any" min="0" value="" placeholder="1000" autocomplete="off" />
+            </div>
+          </div>
+          <p class="row-note">Leave blank to compare later. Enter what you really spend and save in a typical month.</p>
+        </div>
+      </div>
+
+      <div class="panel results" id="results">
+        <div class="badges" aria-label="Budget summary">
+          <span class="badge" id="badge-rate"><span class="dot"></span><span class="b-label">Savings rate</span><strong id="badge-rate-value">—</strong></span>
+          <span class="badge" id="badge-monthly"><span class="dot"></span><span class="b-label">Savings / mo</span><strong id="badge-monthly-value">—</strong></span>
+          <span class="badge" id="badge-total"><span class="dot"></span><span class="b-label">Split total</span><strong id="badge-total-value">—</strong></span>
+        </div>
+
+        <p class="verdict" id="out-verdict">—</p>
+
+        <div class="drip-highlight">
+          <p class="hl-kicker">Savings &amp; debt payoff — per year</p>
+          <p class="hl-big"><span id="out-annual-savings">—</span><span class="hl-pct" id="out-annual-share">—</span></p>
+          <p class="hl-note" id="out-annual-note">—</p>
+        </div>
+
+        <div class="res-head"><span class="step">4</span>Your Split at a Glance</div>
+        <div class="split-bar" id="split-bar" role="img" aria-label="Needs, wants and savings split">
+          <div class="seg seg-needs" id="seg-needs"><span id="seg-needs-label">Needs</span></div>
+          <div class="seg seg-wants" id="seg-wants"><span id="seg-wants-label">Wants</span></div>
+          <div class="seg seg-savings" id="seg-savings"><span id="seg-savings-label">Savings</span></div>
+        </div>
+        <ul class="split-legend">
+          <li><span class="sw sw-needs"></span>Needs <strong id="lg-needs">—</strong></li>
+          <li><span class="sw sw-wants"></span>Wants <strong id="lg-wants">—</strong></li>
+          <li><span class="sw sw-savings"></span>Savings &amp; debt <strong id="lg-savings">—</strong></li>
+        </ul>
+
+        <div id="actual-wrap" hidden>
+          <p class="bar-title">What you actually spend</p>
+          <div class="split-bar" id="actual-bar" role="img" aria-label="Actual spending split">
+            <div class="seg seg-needs" id="seg-act-needs"><span id="seg-act-needs-label">Needs</span></div>
+            <div class="seg seg-wants" id="seg-act-wants"><span id="seg-act-wants-label">Wants</span></div>
+            <div class="seg seg-savings" id="seg-act-savings"><span id="seg-act-savings-label">Savings</span></div>
+            <div class="seg seg-unassigned" id="seg-act-unassigned"><span id="seg-act-unassigned-label">Unassigned</span></div>
+          </div>
+          <ul class="split-legend">
+            <li><span class="sw sw-needs"></span>Needs <strong id="lg-act-needs">—</strong></li>
+            <li><span class="sw sw-wants"></span>Wants <strong id="lg-act-wants">—</strong></li>
+            <li><span class="sw sw-savings"></span>Savings &amp; debt <strong id="lg-act-savings">—</strong></li>
+            <li><span class="sw sw-unassigned"></span>Unassigned <strong id="lg-act-unassigned">—</strong></li>
+          </ul>
+        </div>
+
+        <div class="res-head"><span class="step">5</span>What Each Bucket Holds</div>
+        <div class="plan-grid three">
+          <article class="plan-card" aria-label="Needs">
+            <div class="plan-top"><span class="plan-name">Needs <span class="pct-live" id="out-needs-pct">50%</span></span><span class="plan-rule">Housing &amp; essentials</span></div>
+            <div class="plan-big"><span id="out-needs-monthly">—</span></div>
+            <p class="plan-duration">per month · <span id="out-needs-annual">—</span> a year</p>
+            <dl class="plan-rows">
+              <div><dt>Per day (annual ÷ 365)</dt><dd id="out-needs-daily">—</dd></div>
+            </dl>
+            <ul class="cat-list">
+              <li>Rent or mortgage, utilities</li>
+              <li>Groceries, transport, insurance</li>
+              <li>Minimum debt payments, childcare</li>
+            </ul>
+          </article>
+          <article class="plan-card" aria-label="Wants">
+            <div class="plan-top"><span class="plan-name">Wants <span class="pct-live" id="out-wants-pct">30%</span></span><span class="plan-rule">Lifestyle</span></div>
+            <div class="plan-big"><span id="out-wants-monthly">—</span></div>
+            <p class="plan-duration">per month · <span id="out-wants-annual">—</span> a year</p>
+            <dl class="plan-rows">
+              <div><dt>Per day (annual ÷ 365)</dt><dd id="out-wants-daily">—</dd></div>
+            </dl>
+            <ul class="cat-list">
+              <li>Dining out, travel</li>
+              <li>Streaming, subscriptions, shopping</li>
+              <li>Hobbies, gifts</li>
+            </ul>
+          </article>
+          <article class="plan-card selected" aria-label="Savings and debt payoff">
+            <div class="plan-top"><span class="plan-name">Savings &amp; debt <span class="pct-live" id="out-savings-pct">20%</span></span><span class="plan-rule">Your future</span></div>
+            <div class="plan-big"><span id="out-savings-monthly">—</span></div>
+            <p class="plan-duration">per month · <span id="out-savings-annual">—</span> a year</p>
+            <dl class="plan-rows">
+              <div><dt>Per day (annual ÷ 365)</dt><dd id="out-savings-daily">—</dd></div>
+            </dl>
+            <ul class="cat-list">
+              <li>Emergency fund</li>
+              <li>Extra debt payoff above the minimum</li>
+              <li>Retirement, investing, house fund</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="res-head"><span class="step">6</span>Target vs. Actual Spending</div>
+        <div class="table-wrap" id="compare-body"></div>
+        <p class="table-note" id="out-compare-note"></p>
+
+        <div class="res-head"><span class="step">7</span>12-Month Projection</div>
+        <div class="table-wrap" id="projection-body"></div>
+        <p class="table-note">Each month uses the same take-home pay and split. “Saved so far” stacks the savings &amp; debt-payoff share month after month — no investment growth or pay rise is assumed.</p>
+
+        <div class="res-head"><span class="step">8</span>Formula used</div>
+        <div class="formula-box" id="formula-box">
+          <p><code>Needs = Take-home pay × Needs %</code></p>
+          <p><code>Wants = Take-home pay × Wants %</code></p>
+          <p><code>Savings &amp; debt payoff = Take-home pay × Savings %</code></p>
+          <p><code>Annual = Monthly × 12 · Per day = Annual ÷ 365</code></p>
+          <p><code>If the three % don't add up to 100: share = % ÷ total % × 100</code></p>
+        </div>
+
+        <div class="cta-inline">
+          <div>
+            <p class="kicker">Track the real year in Excel</p>
+            <p class="title">2026 Automated Budget &amp; Net Worth Tracker — $12</p>
+            <p class="desc">6 linked sheets · 300 transactions · category budget alerts · net worth — or get it in Bundle B ($29, list $40).</p>
+          </div>
+          <a class="btn btn-gold" href="https://yunhahi.gumroad.com/l/2026-budget-net-worth-tracker" target="_blank" rel="noopener noreferrer">View the tracker →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ PRODUCTS / CTA ============================ -->
+    <section class="section" id="tools" aria-labelledby="tools-title">
+      <h2 id="tools-title">Want this in Excel &amp; Google Sheets?</h2>
+      <p class="section-sub">The spreadsheet version keeps the whole year — every transaction, every category budget and your net worth — in one workbook you can edit and print.</p>
+      <div class="products">
+        <article class="product">
+          <span class="pill">Budget Tracker · $12</span>
+          <h3>2026 Automated Budget &amp; Net Worth Tracker</h3>
+          <p class="price">$12</p>
+          <p class="desc">Fill in the yellow cells — six linked sheets turn everyday entries into a monthly dashboard, category budgets with over-spend alerts and a net worth figure.</p>
+          <ul>
+            <li>6 linked sheets: Dashboard, Transactions, Budget_Fixed, Net_Worth, Settings, Read_Me</li>
+            <li>Room for 300 transactions — month and category fill in by themselves</li>
+            <li>Budget alerts: On track · Watch at 90% · Over budget</li>
+            <li>Net worth, debt-to-asset ratio and goal progress</li>
+            <li>Excel &amp; Google Sheets compatible, no macros</li>
+          </ul>
+          <a class="btn" href="https://yunhahi.gumroad.com/l/2026-budget-net-worth-tracker" target="_blank" rel="noopener noreferrer">View the tracker →</a>
+        </article>
+
+        <article class="product featured">
+          <span class="pill">Best value · Bundle B</span>
+          <h3>Personal &amp; Family Finance Reset Pack — Budget, Debt Payoff &amp; Wedding Planner</h3>
+          <p class="price">$29 <s>$40</s><span class="save">Save $11 · −28%</span></p>
+          <p class="desc">Three workbooks that reset the way your household runs its money: the yearly budget, the debt payoff plan and the wedding or newlywed budget.</p>
+          <ul>
+            <li>2026 Automated Budget &amp; Net Worth Tracker ($12)</li>
+            <li>Debt Payoff &amp; Savings Goal Tracker — Snowball vs Avalanche ($12)</li>
+            <li>Wedding &amp; Newlywed Budget Planner — Expense Split, Gift Ledger &amp; Home Loan ($16)</li>
+            <li>Excel &amp; Google Sheets compatible, no macros</li>
+          </ul>
+          <a class="btn btn-gold" href="https://yunhahi.gumroad.com/l/personal-family-finance-reset-pack" target="_blank" rel="noopener noreferrer">Get Bundle B — $29 →</a>
+        </article>
+
+        <article class="product">
+          <span class="pill">Free web tool</span>
+          <h3>Free Emergency Fund Calculator</h3>
+          <p class="price">$0</p>
+          <p class="desc">Set a 3, 6, 9 or 12-month cushion from your essential expenses — see the gap, the months of runway you have now and when you will get there.</p>
+          <ul>
+            <li>Same style, same browser-only calculator</li>
+            <li>Works offline, no sign-up</li>
+            <li>On yunhahihu-creator.github.io</li>
+          </ul>
+          <a class="btn" href="https://yunhahihu-creator.github.io/emergency-fund-calculator.html">Open the emergency fund calculator →</a>
+        </article>
+
+        <article class="product">
+          <span class="pill">Free web tool</span>
+          <h3>Free Wedding Budget &amp; Split Calculator</h3>
+          <p class="price">$0</p>
+          <p class="desc">Per-guest cost, category shares from venue to buffer, and who pays what — split 50/50 or by income ratio.</p>
+          <ul>
+            <li>Same style, same browser-only calculator</li>
+            <li>Works offline, no sign-up</li>
+            <li>On yunhahihu-creator.github.io</li>
+          </ul>
+          <a class="btn" href="https://yunhahihu-creator.github.io/wedding-budget-split-calculator.html">Open the wedding budget calculator →</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================ FAQ ============================ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">50/30/20 budget calculator — FAQ</h2>
+      <p class="section-sub">How the three buckets, the custom percentages and the 12-month projection are calculated here.</p>
+      <div class="faq">
+        <details open>
+          <summary>How does the 50/30/20 budget rule work?</summary>
+          <p class="answer">Take your monthly take-home pay (after tax and retirement contributions) and split it three ways: <strong>50% to needs</strong> (housing, utilities, groceries, insurance, minimum debt payments, transport), <strong>30% to wants</strong> (dining out, travel, subscriptions, shopping, hobbies) and <strong>20% to savings and extra debt payoff</strong>. For example, $5,000 a month becomes <strong>$2,500 needs</strong>, <strong>$1,500 wants</strong> and <strong>$1,000 savings</strong>. Annual figures are simply the monthly amount × 12.</p>
+        </details>
+        <details>
+          <summary>What counts as a need, a want and savings or debt payoff?</summary>
+          <p class="answer">Needs are the bills you must pay to live and work: rent or mortgage, utilities, groceries, insurance, transport, childcare and minimum debt payments. Wants are optional: dining out, travel, streaming and subscriptions, shopping and hobbies. Savings and debt payoff is the 20% bucket: emergency fund, extra payments above the minimum, retirement or investing and a house fund. If one expense sits in the middle (a gym membership, a second car), pick the bucket that matches your intent and stay consistent.</p>
+        </details>
+        <details>
+          <summary>What if my percentages don't add up to 100% or my housing costs are higher?</summary>
+          <p class="answer">The calculator accepts any three percentages. When they do not add up to 100, each share is scaled to the total you entered (<code>50/30/20</code> with one slider at 0 becomes <code>62.5/37.5/0</code>), so the three amounts always add up to your take-home pay. In high-cost cities the 50% needs share is often not realistic — the <strong>60/20/20</strong> and <strong>70/20/10</strong> presets are common adjustments, and the goal is to keep the savings share as high as your rent allows.</p>
+        </details>
+      </div>
+    </section>
+
+    <p class="disclaimer"><strong>Disclaimer:</strong> For educational &amp; planning purposes only. The 50/30/20 rule is a starting guideline, not a rule everyone must follow — housing costs, debts and goals can call for a different split. Nothing on this page is financial, tax or investment advice.</p>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© <span id="year">2026</span> Ledger &amp; Edge · Free tools &amp; spreadsheets</span>
+      <span><a href="https://yunhahihu-creator.github.io/emergency-fund-calculator.html">Free Emergency Fund Calculator</a> · <a href="https://yunhahihu-creator.github.io/wedding-budget-split-calculator.html">Free Wedding Budget &amp; Split Calculator</a> · <a href="https://yunhahi.gumroad.com/" target="_blank" rel="noopener noreferrer">Ledger &amp; Edge on Gumroad →</a></span>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* CALC_START */
+    function xlRound(value, digits) {
+      if (typeof value !== 'number' || !isFinite(value)) return NaN;
+      var d = digits || 0;
+      var sign = value < 0 ? -1 : 1;
+      var abs = Math.abs(value);
+      var scaled = Number(abs.toPrecision(15) + 'e' + d);
+      if (!isFinite(scaled)) return NaN;
+      var rounded = Number(Math.round(scaled) + 'e-' + d);
+      return sign * rounded;
+    }
+
+    function numOrNull(v) {
+      if (v === null || v === undefined) return null;
+      if (typeof v === 'string') {
+        v = v.replace(/[,\s$%]/g, '');
+        if (v === '') return null;
+      }
+      var n = typeof v === 'number' ? v : Number(v);
+      return isFinite(n) ? n : null;
+    }
+
+    function clampNum(v, lo, hi) {
+      if (v < lo) return lo;
+      if (v > hi) return hi;
+      return v;
+    }
+
+    function budgetStatus(actualVal, targetVal) {
+      var d = actualVal - targetVal;
+      if (Math.abs(d) < 0.005) return 'on';
+      return d > 0 ? 'over' : 'under';
+    }
+
+    // 50/30/20 budget calculator.
+    // raw: { income, needsPct, wantsPct, savingsPct, actualNeeds, actualWants, actualSavings }
+    function computeBudget(raw) {
+      raw = raw || {};
+
+      var income = numOrNull(raw.income);
+      if (income === null || income < 0) income = 0;
+
+      var nP = numOrNull(raw.needsPct);
+      var wP = numOrNull(raw.wantsPct);
+      var sP = numOrNull(raw.savingsPct);
+      if (nP === null) nP = 50;
+      if (wP === null) wP = 30;
+      if (sP === null) sP = 20;
+      nP = clampNum(nP, 0, 100);
+      wP = clampNum(wP, 0, 100);
+      sP = clampNum(sP, 0, 100);
+      var enteredTotal = nP + wP + sP;
+      if (!(enteredTotal > 0)) { nP = 50; wP = 30; sP = 20; enteredTotal = 100; }
+
+      var needsShare = nP / enteredTotal;
+      var wantsShare = wP / enteredTotal;
+      var savingsShare = sP / enteredTotal;
+
+      var needsRaw = income * needsShare;
+      var wantsRaw = income * wantsShare;
+      var savingsRaw = income * savingsShare;
+
+      var projection = [];
+      var m;
+      for (m = 1; m <= 12; m++) {
+        projection.push({
+          month: m,
+          needs: xlRound(needsRaw, 2),
+          wants: xlRound(wantsRaw, 2),
+          savings: xlRound(savingsRaw, 2),
+          savedSoFar: xlRound(savingsRaw * m, 2)
+        });
+      }
+
+      var aN = numOrNull(raw.actualNeeds);
+      var aW = numOrNull(raw.actualWants);
+      var aS = numOrNull(raw.actualSavings);
+      if (aN !== null && aN < 0) aN = null;
+      if (aW !== null && aW < 0) aW = null;
+      if (aS !== null && aS < 0) aS = null;
+
+      var actual = null;
+      if (aN !== null || aW !== null || aS !== null) {
+        var an = aN === null ? 0 : aN;
+        var aw = aW === null ? 0 : aW;
+        var as = aS === null ? 0 : aS;
+        var aTotal = an + aw + as;
+        actual = {
+          needs: xlRound(an, 2),
+          wants: xlRound(aw, 2),
+          savings: xlRound(as, 2),
+          total: xlRound(aTotal, 2),
+          unassigned: xlRound(income - aTotal, 2),
+          overIncome: aTotal > income + 0.005,
+          savingsRatePct: income > 0 ? xlRound(as / income * 100, 2) : null,
+          needsDiff: aN === null ? null : xlRound(an - needsRaw, 2),
+          wantsDiff: aW === null ? null : xlRound(aw - wantsRaw, 2),
+          savingsDiff: aS === null ? null : xlRound(as - savingsRaw, 2),
+          needsStatus: aN === null ? null : budgetStatus(an, needsRaw),
+          wantsStatus: aW === null ? null : budgetStatus(aw, wantsRaw),
+          savingsStatus: aS === null ? null : budgetStatus(as, savingsRaw),
+          totalDiff: xlRound(aTotal - income, 2),
+          totalStatus: budgetStatus(aTotal, income)
+        };
+      }
+
+      return {
+        ok: income > 0,
+        income: xlRound(income, 2),
+        needsPct: xlRound(needsShare * 100, 2),
+        wantsPct: xlRound(wantsShare * 100, 2),
+        savingsPct: xlRound(savingsShare * 100, 2),
+        enteredPctTotal: xlRound(enteredTotal, 2),
+        normalized: Math.abs(enteredTotal - 100) > 0.005,
+        needs: xlRound(needsRaw, 2),
+        wants: xlRound(wantsRaw, 2),
+        savings: xlRound(savingsRaw, 2),
+        monthlyTotal: xlRound(needsRaw + wantsRaw + savingsRaw, 2),
+        annualIncome: xlRound(income * 12, 2),
+        annualNeeds: xlRound(needsRaw * 12, 2),
+        annualWants: xlRound(wantsRaw * 12, 2),
+        annualSavings: xlRound(savingsRaw * 12, 2),
+        dailyNeeds: xlRound(needsRaw * 12 / 365, 2),
+        dailyWants: xlRound(wantsRaw * 12 / 365, 2),
+        dailySavings: xlRound(savingsRaw * 12 / 365, 2),
+        savingsRatePct: income > 0 ? xlRound(savingsRaw / income * 100, 2) : 0,
+        projection: projection,
+        actual: actual
+      };
+    }
+    /* CALC_END */
+
+    function isNum(v) { return typeof v === 'number' && isFinite(v); }
+    function fmtUsd(v) {
+      if (!isNum(v)) return '—';
+      var sign = v < 0 ? '-' : '';
+      return sign + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtSignedUsd(v) {
+      if (!isNum(v)) return '—';
+      var sign = v > 0 ? '+' : (v < 0 ? '−' : '');
+      return sign + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtPctTrim(v) {
+      if (!isNum(v)) return '—';
+      return (Math.round(v * 100) / 100) + '%';
+    }
+    function statusWord(s) {
+      if (s === 'over') return 'Over target';
+      if (s === 'under') return 'Under target';
+      if (s === 'on') return 'On target';
+      return 'Not entered';
+    }
+
+    /* ---------- state ---------- */
+    var el = {
+      income: document.getElementById('income'),
+      needsPct: document.getElementById('needsPct'),
+      wantsPct: document.getElementById('wantsPct'),
+      savingsPct: document.getElementById('savingsPct'),
+      needsRange: document.getElementById('needsRange'),
+      wantsRange: document.getElementById('wantsRange'),
+      savingsRange: document.getElementById('savingsRange'),
+      actualNeeds: document.getElementById('actualNeeds'),
+      actualWants: document.getElementById('actualWants'),
+      actualSavings: document.getElementById('actualSavings')
+    };
+    var pctInputs = { needs: el.needsPct, wants: el.wantsPct, savings: el.savingsPct };
+    var pctRanges = { needs: el.needsRange, wants: el.wantsRange, savings: el.savingsRange };
+    var pctKeys = ['needs', 'wants', 'savings'];
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+
+    var out = {
+      badgeRate: document.getElementById('badge-rate'),
+      badgeRateVal: document.getElementById('badge-rate-value'),
+      badgeMonthly: document.getElementById('badge-monthly'),
+      badgeMonthlyVal: document.getElementById('badge-monthly-value'),
+      badgeTotal: document.getElementById('badge-total'),
+      badgeTotalVal: document.getElementById('badge-total-value'),
+      verdict: document.getElementById('out-verdict'),
+      annualSavings: document.getElementById('out-annual-savings'),
+      annualShare: document.getElementById('out-annual-share'),
+      annualNote: document.getElementById('out-annual-note'),
+      pctTotal: document.getElementById('pct-total'),
+      segNeeds: document.getElementById('seg-needs'),
+      segNeedsLabel: document.getElementById('seg-needs-label'),
+      segWants: document.getElementById('seg-wants'),
+      segWantsLabel: document.getElementById('seg-wants-label'),
+      segSavings: document.getElementById('seg-savings'),
+      segSavingsLabel: document.getElementById('seg-savings-label'),
+      lgNeeds: document.getElementById('lg-needs'),
+      lgWants: document.getElementById('lg-wants'),
+      lgSavings: document.getElementById('lg-savings'),
+      actualWrap: document.getElementById('actual-wrap'),
+      segActNeeds: document.getElementById('seg-act-needs'),
+      segActNeedsLabel: document.getElementById('seg-act-needs-label'),
+      segActWants: document.getElementById('seg-act-wants'),
+      segActWantsLabel: document.getElementById('seg-act-wants-label'),
+      segActSavings: document.getElementById('seg-act-savings'),
+      segActSavingsLabel: document.getElementById('seg-act-savings-label'),
+      segActUnassigned: document.getElementById('seg-act-unassigned'),
+      segActUnassignedLabel: document.getElementById('seg-act-unassigned-label'),
+      lgActNeeds: document.getElementById('lg-act-needs'),
+      lgActWants: document.getElementById('lg-act-wants'),
+      lgActSavings: document.getElementById('lg-act-savings'),
+      lgActUnassigned: document.getElementById('lg-act-unassigned'),
+      needsPctOut: document.getElementById('out-needs-pct'),
+      wantsPctOut: document.getElementById('out-wants-pct'),
+      savingsPctOut: document.getElementById('out-savings-pct'),
+      needsMonthly: document.getElementById('out-needs-monthly'),
+      needsAnnual: document.getElementById('out-needs-annual'),
+      needsDaily: document.getElementById('out-needs-daily'),
+      wantsMonthly: document.getElementById('out-wants-monthly'),
+      wantsAnnual: document.getElementById('out-wants-annual'),
+      wantsDaily: document.getElementById('out-wants-daily'),
+      savingsMonthly: document.getElementById('out-savings-monthly'),
+      savingsAnnual: document.getElementById('out-savings-annual'),
+      savingsDaily: document.getElementById('out-savings-daily'),
+      compareBody: document.getElementById('compare-body'),
+      compareNote: document.getElementById('out-compare-note'),
+      projectionBody: document.getElementById('projection-body')
+    };
+
+    function setBadge(box, tone) {
+      box.classList.remove('pass', 'danger', 'gold');
+      if (tone) box.classList.add(tone);
+    }
+
+    function setSeg(segEl, labelEl, sharePct, text) {
+      var w = isNum(sharePct) ? Math.max(0, Math.min(100, sharePct)) : 0;
+      segEl.style.width = w + '%';
+      segEl.classList.toggle('tiny', w < 9);
+      labelEl.textContent = text;
+    }
+
+    function readInputs() {
+      return {
+        income: el.income.value,
+        needsPct: el.needsPct.value,
+        wantsPct: el.wantsPct.value,
+        savingsPct: el.savingsPct.value,
+        actualNeeds: el.actualNeeds.value,
+        actualWants: el.actualWants.value,
+        actualSavings: el.actualSavings.value
+      };
+    }
+
+    function syncRangesFromNumbers() {
+      pctKeys.forEach(function (k) {
+        var v = numOrNull(pctInputs[k].value);
+        if (v === null) v = 0;
+        pctRanges[k].value = String(Math.round(clampNum(v, 0, 100)));
+      });
+    }
+
+    function syncChips() {
+      var n = numOrNull(el.needsPct.value);
+      var w = numOrNull(el.wantsPct.value);
+      var s = numOrNull(el.savingsPct.value);
+      chips.forEach(function (c) {
+        var on = n !== null && w !== null && s !== null &&
+          Math.abs(n - Number(c.getAttribute('data-needs'))) < 1e-9 &&
+          Math.abs(w - Number(c.getAttribute('data-wants'))) < 1e-9 &&
+          Math.abs(s - Number(c.getAttribute('data-savings'))) < 1e-9;
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    function buildCompare(res) {
+      var a = res.actual;
+      var html = '<table class="data"><thead><tr><th>Category</th><th>Target</th><th>Actual</th><th>Difference</th><th>Status</th></tr></thead><tbody>';
+      var rows = [
+        ['Needs', res.needs, a ? a.needs : null, a ? a.needsDiff : null, a ? a.needsStatus : null],
+        ['Wants', res.wants, a ? a.wants : null, a ? a.wantsDiff : null, a ? a.wantsStatus : null],
+        ['Savings &amp; debt payoff', res.savings, a ? a.savings : null, a ? a.savingsDiff : null, a ? a.savingsStatus : null]
+      ];
+      rows.forEach(function (r) {
+        html += '<tr><td>' + r[0] + '</td><td>' + fmtUsd(r[1]) + '</td><td>' + (r[2] === null ? '—' : fmtUsd(r[2])) + '</td><td>' + (r[3] === null ? '—' : fmtSignedUsd(r[3])) + '</td><td>' + statusWord(r[4]) + '</td></tr>';
+      });
+      var tActual = a ? fmtUsd(a.total) : '—';
+      var tDiff = a ? fmtSignedUsd(a.totalDiff) : '—';
+      var tStatus = '—';
+      if (a) {
+        if (a.totalStatus === 'over') tStatus = 'Over income';
+        else if (a.totalStatus === 'on') tStatus = 'Fully assigned';
+        else tStatus = 'Unassigned';
+      }
+      html += '<tr class="total-row"><td>Total (take-home)</td><td>' + fmtUsd(res.income) + '</td><td>' + tActual + '</td><td>' + tDiff + '</td><td>' + tStatus + '</td></tr>';
+      html += '</tbody></table>';
+      out.compareBody.innerHTML = html;
+
+      if (!a) {
+        out.compareNote.textContent = 'Optional: type what you actually spend in the Needs, Wants and Savings fields above to compare it with the targets.';
+      } else if (a.overIncome) {
+        out.compareNote.textContent = 'Your actual spending and saving is ' + fmtUsd(Math.abs(a.unassigned)) + ' more than your take-home pay this month.';
+      } else {
+        out.compareNote.textContent = 'Unassigned income: ' + fmtUsd(a.unassigned) + ' — money that has not been given a job yet.';
+      }
+    }
+
+    function buildProjection(res) {
+      var html = '<table class="data"><thead><tr><th>Month</th><th>Needs</th><th>Wants</th><th>Savings</th><th>Saved so far</th></tr></thead><tbody>';
+      res.projection.forEach(function (p) {
+        html += '<tr><td>Month ' + p.month + '</td><td>' + fmtUsd(p.needs) + '</td><td>' + fmtUsd(p.wants) + '</td><td>' + fmtUsd(p.savings) + '</td><td>' + fmtUsd(p.savedSoFar) + '</td></tr>';
+      });
+      html += '<tr class="total-row"><td>Year total</td><td>' + fmtUsd(res.annualNeeds) + '</td><td>' + fmtUsd(res.annualWants) + '</td><td>' + fmtUsd(res.annualSavings) + '</td><td>' + fmtUsd(res.annualSavings) + '</td></tr></tbody></table>';
+      out.projectionBody.innerHTML = html;
+    }
+
+    function update() {
+      syncRangesFromNumbers();
+      var res = computeBudget(readInputs());
+      syncChips();
+
+      out.badgeRateVal.textContent = res.ok ? fmtPctTrim(res.savingsPct) : '—';
+      out.badgeMonthlyVal.textContent = res.ok ? fmtUsd(res.savings) : '—';
+      out.badgeTotalVal.textContent = res.normalized ? fmtPctTrim(res.enteredPctTotal) + ' → 100%' : fmtPctTrim(res.enteredPctTotal);
+      setBadge(out.badgeRate, res.ok ? 'gold' : null);
+      setBadge(out.badgeMonthly, null);
+      setBadge(out.badgeTotal, res.normalized ? 'gold' : null);
+
+      if (res.normalized) {
+        out.pctTotal.textContent = 'Entered ' + fmtPctTrim(res.enteredPctTotal) + ' — scaled to 100%';
+        out.pctTotal.className = 'pct-total gold';
+      } else {
+        out.pctTotal.textContent = 'Total ' + fmtPctTrim(res.enteredPctTotal);
+        out.pctTotal.className = 'pct-total';
+      }
+
+      if (!res.ok) {
+        out.verdict.textContent = 'Enter your monthly take-home pay to see your 50/30/20 split.';
+        out.verdict.className = 'verdict muted';
+      } else {
+        out.verdict.textContent = 'Your ' + fmtUsd(res.income) + ' take-home pay splits into ' + fmtUsd(res.needs) + ' needs, ' + fmtUsd(res.wants) + ' wants and ' + fmtUsd(res.savings) + ' to savings & debt payoff — a ' + fmtPctTrim(res.savingsPct) + ' savings rate, or ' + fmtUsd(res.annualSavings) + ' a year.';
+        out.verdict.className = 'verdict';
+      }
+
+      out.annualSavings.textContent = fmtUsd(res.annualSavings);
+      out.annualShare.textContent = fmtPctTrim(res.savingsPct) + ' of pay';
+      out.annualNote.textContent = 'That is ' + fmtUsd(res.savings) + ' a month — ' + fmtUsd(res.annualSavings) + ' over 12 months (no growth assumed).';
+
+      setSeg(out.segNeeds, out.segNeedsLabel, res.needsPct, 'Needs ' + fmtPctTrim(res.needsPct) + '%');
+      setSeg(out.segWants, out.segWantsLabel, res.wantsPct, 'Wants ' + fmtPctTrim(res.wantsPct) + '%');
+      setSeg(out.segSavings, out.segSavingsLabel, res.savingsPct, 'Savings ' + fmtPctTrim(res.savingsPct) + '%');
+      out.lgNeeds.textContent = fmtPctTrim(res.needsPct) + ' · ' + fmtUsd(res.needs);
+      out.lgWants.textContent = fmtPctTrim(res.wantsPct) + ' · ' + fmtUsd(res.wants);
+      out.lgSavings.textContent = fmtPctTrim(res.savingsPct) + ' · ' + fmtUsd(res.savings);
+
+      if (res.actual) {
+        var den = Math.max(res.income, res.actual.total);
+        var pN = den > 0 ? res.actual.needs / den * 100 : 0;
+        var pW = den > 0 ? res.actual.wants / den * 100 : 0;
+        var pS = den > 0 ? res.actual.savings / den * 100 : 0;
+        var pU = den > 0 ? Math.max(0, den - res.actual.total) / den * 100 : 0;
+        out.actualWrap.hidden = false;
+        setSeg(out.segActNeeds, out.segActNeedsLabel, pN, 'Needs ' + fmtPctTrim(pN) + '%');
+        setSeg(out.segActWants, out.segActWantsLabel, pW, 'Wants ' + fmtPctTrim(pW) + '%');
+        setSeg(out.segActSavings, out.segActSavingsLabel, pS, 'Savings ' + fmtPctTrim(pS) + '%');
+        setSeg(out.segActUnassigned, out.segActUnassignedLabel, pU, 'Unassigned ' + fmtPctTrim(pU) + '%');
+        out.lgActNeeds.textContent = fmtPctTrim(pN) + ' · ' + fmtUsd(res.actual.needs);
+        out.lgActWants.textContent = fmtPctTrim(pW) + ' · ' + fmtUsd(res.actual.wants);
+        out.lgActSavings.textContent = fmtPctTrim(pS) + ' · ' + fmtUsd(res.actual.savings);
+        out.lgActUnassigned.textContent = fmtPctTrim(pU) + ' · ' + fmtUsd(Math.max(0, res.income - res.actual.total));
+      } else {
+        out.actualWrap.hidden = true;
+      }
+
+      out.needsPctOut.textContent = fmtPctTrim(res.needsPct);
+      out.wantsPctOut.textContent = fmtPctTrim(res.wantsPct);
+      out.savingsPctOut.textContent = fmtPctTrim(res.savingsPct);
+      out.needsMonthly.textContent = fmtUsd(res.needs);
+      out.needsAnnual.textContent = fmtUsd(res.annualNeeds);
+      out.needsDaily.textContent = fmtUsd(res.dailyNeeds);
+      out.wantsMonthly.textContent = fmtUsd(res.wants);
+      out.wantsAnnual.textContent = fmtUsd(res.annualWants);
+      out.wantsDaily.textContent = fmtUsd(res.dailyWants);
+      out.savingsMonthly.textContent = fmtUsd(res.savings);
+      out.savingsAnnual.textContent = fmtUsd(res.annualSavings);
+      out.savingsDaily.textContent = fmtUsd(res.dailySavings);
+
+      buildCompare(res);
+      buildProjection(res);
+
+      el.actualNeeds.placeholder = res.ok ? String(Math.round(res.needs)) : '0';
+      el.actualWants.placeholder = res.ok ? String(Math.round(res.wants)) : '0';
+      el.actualSavings.placeholder = res.ok ? String(Math.round(res.savings)) : '0';
+
+      return res;
+    }
+
+    function setPcts(n, w, s) {
+      pctInputs.needs.value = String(n);
+      pctInputs.wants.value = String(w);
+      pctInputs.savings.value = String(s);
+      update();
+    }
+
+    function applyPct(changed, rawVal) {
+      var v = numOrNull(rawVal);
+      if (v === null) v = 0;
+      v = Math.round(clampNum(v, 0, 100));
+      var others = pctKeys.filter(function (k) { return k !== changed; });
+      var a = numOrNull(pctInputs[others[0]].value);
+      var b = numOrNull(pctInputs[others[1]].value);
+      if (a === null) a = 0;
+      if (b === null) b = 0;
+      a = clampNum(a, 0, 100);
+      b = clampNum(b, 0, 100);
+      var rem = 100 - v;
+      var na, nb;
+      if (a + b <= 0) {
+        na = Math.floor(rem / 2);
+        nb = rem - na;
+      } else {
+        na = Math.round(rem * a / (a + b));
+        if (na < 0) na = 0;
+        if (na > rem) na = rem;
+        nb = rem - na;
+      }
+      pctInputs[changed].value = String(v);
+      pctInputs[others[0]].value = String(na);
+      pctInputs[others[1]].value = String(nb);
+      update();
+    }
+
+    /* ---------- events ---------- */
+    pctKeys.forEach(function (k) {
+      pctRanges[k].addEventListener('input', function () { applyPct(k, pctRanges[k].value); });
+      pctInputs[k].addEventListener('input', update);
+      pctInputs[k].addEventListener('change', function () { applyPct(k, pctInputs[k].value); });
+    });
+
+    [el.income, el.actualNeeds, el.actualWants, el.actualSavings].forEach(function (input) {
+      input.addEventListener('input', update);
+      input.addEventListener('change', update);
+    });
+
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        setPcts(Number(c.getAttribute('data-needs')), Number(c.getAttribute('data-wants')), Number(c.getAttribute('data-savings')));
+      });
+    });
+
+    var yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+    window.LedgerEdgeBudget = {
+      computeBudget: computeBudget,
+      xlRound: xlRound,
+      update: update,
+      applyPct: applyPct
+    };
+
+    update();
+  })();
+  </script>
+</body>
+</html>

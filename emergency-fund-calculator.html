@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Emergency Fund Calculator — Months of Runway, Target &amp; Time to Goal | Ledger &amp; Edge</title>
+  <meta name="description" content="Free emergency fund calculator: enter your essential monthly expenses, pick 3, 6, 9 or 12 months of runway, add what you have saved and a monthly contribution to see your target, the gap and how many months it takes — with an optional high-yield savings APY growth estimate. No sign-up, nothing sent to a server." />
+  <link rel="canonical" href="https://yunhahihu-creator.github.io/emergency-fund-calculator.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ledger &amp; Edge" />
+  <meta property="og:title" content="Free Emergency Fund Calculator — Months of Runway, Target &amp; Time to Goal" />
+  <meta property="og:description" content="Essential expenses × months of runway gives your target. See the gap, the runway you have now and when you will reach the goal — with optional HYSA growth." />
+  <meta property="og:url" content="https://yunhahihu-creator.github.io/emergency-fund-calculator.html" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Free Emergency Fund Calculator — Months of Runway &amp; Time to Goal" />
+  <meta name="twitter:description" content="Enter your essential monthly expenses, choose 3, 6, 9 or 12 months of runway and see the target, the gap and the time to goal with an optional APY." />
+  <meta name="theme-color" content="#0f172a" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Emergency Fund Calculator — Months of Runway, Target & Time to Goal",
+        "url": "https://yunhahihu-creator.github.io/emergency-fund-calculator.html",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Works offline in any modern browser",
+        "description": "Free calculator that turns essential monthly expenses into a 3, 6, 9 or 12-month emergency fund target, shows the gap, the months of runway covered today and the months to goal with optional high-yield savings APY growth.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": { "@type": "Organization", "name": "Ledger & Edge" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How much emergency fund do I need — 3, 6 or 12 months?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The common rule is 3 to 6 months of essential expenses. Choose 3 months if you have a stable dual income and no dependants, 6 months for most households, and 9 to 12 months if your income is variable (freelance, commission, contract) or you support a family on one salary. The calculator multiplies your essential monthly expenses by the months you pick: $3,200 x 6 = $19,200." }
+          },
+          {
+            "@type": "Question",
+            "name": "How is the time to goal calculated with APY growth?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Each month the balance grows by the annual percentage yield divided by 12, then your monthly contribution is added: Balance = Balance x (1 + APY / 12) + Monthly contribution. The calculator repeats this month by month until the balance reaches the target and reports the month you get there, how much you contributed and how much the interest added. Set APY to 0 to see the plain no-interest result (gap / monthly contribution, rounded up)." }
+          },
+          {
+            "@type": "Question",
+            "name": "What counts as an essential monthly expense?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Only the bills you must pay if your income stopped: rent or mortgage, utilities, groceries, insurance premiums, minimum debt payments, transport, childcare and essential medical costs. Leave out dining out, travel, subscriptions and other discretionary spending — those are the first things you would cut. If you already track a budget, your needs bucket is a good starting point." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+
+    :root {
+      --bg: #0f172a;
+      --bg-deep: #0b1220;
+      --panel: #1e293b;
+      --panel-2: #172338;
+      --line: #334155;
+      --line-soft: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --muted-2: #cbd5e1;
+      --gold: #eab308;
+      --gold-2: #facc15;
+      --gold-ink: #0f172a;
+      --input-bg: #fef3c7;
+      --input-text: #0f172a;
+      --ok: #4ade80;
+      --danger: #f87171;
+      --warn: #fb923c;
+      --neutral: #94a3b8;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(1100px 560px at 50% -220px, #1e293b 0%, #0f172a 58%, #0b1220 100%) #0b1220;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: var(--gold-2); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    /* header */
+    .site-header { border-bottom: 1px solid var(--line-soft); background: rgba(15, 23, 42, 0.72); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; letter-spacing: -0.01em; font-size: 18px; }
+    .brand svg { width: 28px; height: 28px; display: block; }
+    .brand .amp { color: var(--gold); }
+    .header-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(234, 179, 8, 0.4); background: rgba(234, 179, 8, 0.08); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+    .header-nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .header-nav a { font-size: 12.5px; font-weight: 700; color: var(--muted-2); text-decoration: none; }
+    .header-nav a:hover { color: var(--gold-2); }
+
+    /* hero */
+    .hero { padding: 38px 0 18px; }
+    .eyebrow { margin: 0 0 10px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+    h1 { margin: 0 0 12px; font-size: clamp(28px, 4.4vw, 42px); line-height: 1.12; letter-spacing: -0.025em; font-weight: 800; }
+    h1 .accent { color: var(--gold); }
+    .hero p.sub { margin: 0; color: var(--muted); font-size: 16px; max-width: 780px; }
+
+    /* calculator layout */
+    .calc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: 20px; align-items: start; margin-top: 16px; }
+    .panel { background: linear-gradient(180deg, #1e293b 0%, #182338 100%); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); min-width: 0; }
+    .group + .group { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+    .group-title { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 14px; font-weight: 800; letter-spacing: 0.01em; color: var(--gold-2); }
+    .group-title .step { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.12); color: var(--gold-2); font-size: 12px; font-weight: 800; flex: none; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid2 + .grid2 { margin-top: 12px; }
+    .field { min-width: 0; }
+    .field label, .field .label { display: block; font-size: 12px; font-weight: 700; color: var(--muted-2); margin-bottom: 4px; letter-spacing: 0.01em; }
+    .field .hint { display: block; margin-top: 5px; font-size: 11.5px; color: var(--muted); }
+    .field input[type="number"], .field input[type="text"] {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--input-text);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 15.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-family: inherit;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+    .field input[type="number"]::-webkit-outer-spin-button,
+    .field input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .field input:focus { outline: none; border-color: var(--gold-2); box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.32); }
+    .field input::placeholder { color: rgba(15, 23, 42, 0.42); font-weight: 600; }
+
+    /* period slider */
+    .range-field { margin-top: 12px; }
+    .range-row { display: flex; align-items: center; gap: 12px; }
+    .range-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--gold); height: 28px; cursor: pointer; }
+    .range-row input[type="number"] { width: 84px; flex: none; text-align: center; }
+
+    /* DRIP toggle */
+    .toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .toggle-btn { appearance: none; text-align: left; cursor: pointer; font: inherit; padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--line); background: #0f172a; color: var(--muted-2); display: flex; flex-direction: column; gap: 2px; }
+    .toggle-btn strong { font-size: 14px; font-weight: 800; letter-spacing: 0.02em; }
+    .toggle-btn span { font-size: 11.5px; color: var(--muted); }
+    .toggle-btn:hover { border-color: rgba(234, 179, 8, 0.5); }
+    .toggle-btn[aria-checked="true"] { border-color: var(--gold); background: linear-gradient(180deg, rgba(234, 179, 8, 0.18), rgba(234, 179, 8, 0.07)); color: var(--gold-2); }
+    .toggle-btn[aria-checked="true"] span { color: var(--muted-2); }
+    .toggle-btn:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+    .debt-note { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+
+    /* results */
+    .results { position: sticky; top: 14px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--neutral); background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.26); white-space: nowrap; }
+    .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+    .badge .b-label { opacity: 0.78; font-weight: 600; }
+    .badge strong { font-weight: 800; letter-spacing: 0.02em; }
+    .badge.pass { color: #4ade80; background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.38); }
+    .badge.danger { color: #f87171; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); }
+    .badge.gold { color: var(--gold-2); background: rgba(234, 179, 8, 0.14); border-color: rgba(234, 179, 8, 0.45); }
+
+    .verdict { margin: 0 0 14px; padding: 11px 14px; border: 1px solid rgba(234, 179, 8, 0.42); border-radius: 12px; background: linear-gradient(90deg, rgba(234, 179, 8, 0.14), rgba(234, 179, 8, 0.05)); color: var(--gold-2); font-size: 14.5px; font-weight: 800; line-height: 1.45; }
+    .verdict.muted { color: var(--muted); font-weight: 700; background: rgba(148, 163, 184, 0.07); border-color: var(--line); }
+
+    /* DRIP effect highlight */
+    .drip-highlight { margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(234, 179, 8, 0.5); background: linear-gradient(120deg, rgba(234, 179, 8, 0.16), rgba(234, 179, 8, 0.04)); }
+    .drip-highlight .hl-kicker { margin: 0 0 4px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+    .drip-highlight .hl-big { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-family: var(--mono); font-size: clamp(26px, 4.2vw, 36px); font-weight: 800; color: var(--gold-2); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .drip-highlight .hl-pct { font-size: 0.55em; padding: 3px 9px; border-radius: 999px; background: rgba(234, 179, 8, 0.2); border: 1px solid rgba(234, 179, 8, 0.5); white-space: nowrap; }
+    .drip-highlight .hl-note { margin: 6px 0 0; font-size: 12px; color: var(--muted-2); }
+
+    .res-head { display: flex; align-items: center; gap: 9px; margin: 16px 0 6px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .res-head:first-of-type { margin-top: 0; }
+    .res-head .step { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.12); color: var(--gold-2); font-size: 11px; font-weight: 800; flex: none; }
+    .rows { margin: 0; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 2px; border-bottom: 1px solid var(--line-soft); }
+    .row:last-child { border-bottom: 0; }
+    .row dt { margin: 0; color: var(--muted-2); font-size: 13.5px; font-weight: 600; }
+    .row dd { margin: 0; font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .row.sub dd { font-size: 14px; color: var(--muted); }
+
+    /* DRIP ON / OFF cards */
+    .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+    .plan-card { border: 1px solid var(--line); border-radius: 14px; background: #0f172a; padding: 14px; min-width: 0; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+    .plan-card.selected { border-color: rgba(234, 179, 8, 0.75); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.25); background: #101c33; }
+    .plan-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .plan-name { font-size: 14px; font-weight: 800; color: var(--gold-2); }
+    .plan-rule { font-size: 11px; color: var(--muted); }
+    .plan-big { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; font-family: var(--mono); font-size: clamp(19px, 2.1vw, 25px); font-weight: 800; line-height: 1.15; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .plan-duration { margin: 2px 0 8px; font-size: 12px; color: var(--muted); }
+    .plan-rows { margin: 0; padding: 8px 0 0; border-top: 1px solid var(--line-soft); }
+    .plan-rows div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 3px 0; }
+    .plan-rows dt { margin: 0; font-size: 12px; color: var(--muted); }
+    .plan-rows dd { margin: 0; font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* chart */
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 2px 0 6px; font-size: 12px; color: var(--muted-2); font-weight: 600; }
+    .chart-legend .sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--gold); vertical-align: middle; margin-right: 6px; }
+    .chart-legend .sw.off { border-top: 3px dashed var(--muted); }
+    .chart-wrap { border: 1px solid var(--line); border-radius: 12px; background: #0b1426; padding: 8px 6px 2px; }
+    .chart-wrap svg { display: block; width: 100%; height: auto; }
+
+    /* tables */
+    .table-wrap { margin-top: 10px; max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+    table.data { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+    table.data th, table.data td { padding: 6px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line-soft); }
+    table.data th:first-child, table.data td:first-child { text-align: left; }
+    table.data thead th { position: sticky; top: 0; background: #111c30; color: var(--muted); font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+    table.data td { font-family: var(--mono); color: var(--muted-2); }
+    table.data tbody tr:last-child td { border-bottom: 0; }
+    table.data td:first-child { font-family: inherit; font-weight: 700; color: var(--muted); }
+    table.data tr.total-row td { color: var(--gold-2); font-weight: 800; background: rgba(234, 179, 8, 0.07); }
+    .table-note { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); }
+    details.sched { margin-top: 10px; border-top: 1px dashed var(--line-soft); padding-top: 10px; }
+    details.sched summary { cursor: pointer; list-style: none; font-size: 12.5px; font-weight: 700; color: var(--muted-2); display: flex; align-items: center; gap: 6px; }
+    details.sched summary::-webkit-details-marker { display: none; }
+    details.sched summary::before { content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); color: var(--gold-2); font-size: 12px; line-height: 1; flex: none; }
+    details.sched[open] summary::before { content: "–"; }
+    details.sched summary:hover { color: var(--gold-2); }
+
+    /* inline CTA under results */
+    .cta-inline { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: #0f172a; border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .cta-inline .kicker { margin: 0 0 2px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+    .cta-inline .title { margin: 0; font-size: 15px; font-weight: 800; }
+    .cta-inline .desc { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap; border: 1px solid rgba(234, 179, 8, 0.5); color: var(--gold-2); background: rgba(234, 179, 8, 0.08); transition: transform 0.12s ease, background 0.12s ease; }
+    .btn:hover { background: rgba(234, 179, 8, 0.18); transform: translateY(-1px); }
+    .btn-gold { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+    .btn-gold:hover { background: var(--gold-2); }
+
+    /* products */
+    .section { padding-top: 46px; }
+    .section h2 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.02em; font-weight: 800; }
+    .section .section-sub { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+    .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .product { position: relative; display: flex; flex-direction: column; background: linear-gradient(180deg, #1e293b 0%, #182338 100%); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+    .product.featured { border-color: rgba(234, 179, 8, 0.6); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.18), 0 18px 44px rgba(0, 0, 0, 0.32); }
+    .product .pill { display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-2); background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.35); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
+    .product h3 { margin: 0 0 4px; font-size: 17px; line-height: 1.3; font-weight: 800; letter-spacing: -0.01em; }
+    .product .price { margin: 0 0 10px; font-size: 24px; font-weight: 800; font-family: var(--mono); color: var(--gold-2); }
+    .product .price s { color: var(--muted); font-size: 15px; font-weight: 600; margin-left: 6px; }
+    .product .price .save { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-family: inherit; font-size: 11.5px; font-weight: 800; color: #052e16; background: var(--ok); vertical-align: 3px; }
+    .product p.desc { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+    .product ul { margin: 0 0 16px; padding: 0 0 0 18px; color: var(--muted-2); font-size: 13px; }
+    .product ul li { margin-bottom: 4px; }
+    .product .btn { margin-top: auto; width: 100%; }
+
+    /* FAQ */
+    .faq { display: grid; gap: 10px; }
+    .faq details { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 0 18px; }
+    .faq summary { cursor: pointer; list-style: none; padding: 15px 0; font-size: 15.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; color: var(--gold); font-size: 20px; font-weight: 700; line-height: 1; flex: none; }
+    .faq details[open] summary::after { content: "–"; }
+    .faq .answer { padding: 0 0 16px; color: var(--muted); font-size: 14px; margin: 0; }
+    .faq .answer code { font-family: var(--mono); font-size: 12.5px; color: var(--gold-2); background: rgba(234, 179, 8, 0.08); padding: 1px 5px; border-radius: 5px; }
+
+    /* disclaimer + footer */
+    .disclaimer { margin-top: 34px; padding: 16px 18px; border-radius: 14px; border: 1px dashed var(--line); background: rgba(15, 23, 42, 0.55); color: var(--muted); font-size: 12.5px; }
+    .disclaimer strong { color: var(--muted-2); }
+    footer { margin-top: 30px; border-top: 1px solid var(--line-soft); padding: 22px 0 34px; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+    .footer-inner a { color: var(--gold-2); text-decoration: none; }
+    .footer-inner a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .calc-grid { grid-template-columns: minmax(0, 1fr); }
+      .results { position: static; }
+      .products { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .plan-grid { grid-template-columns: 1fr; }
+      .products { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .wrap { padding: 0 14px; }
+      .hero { padding: 26px 0 14px; }
+      .panel { padding: 16px; border-radius: 16px; }
+      .row dd { font-size: 15px; }
+      .grid2 { gap: 9px; }
+      .field label { font-size: 11.5px; }
+      .cta-inline { flex-direction: column; align-items: stretch; }
+      .cta-inline .btn { width: 100%; }
+      .header-tag { display: none; }
+      .header-nav { display: none; }
+      .toggle-btn { padding: 10px 11px; }
+      .row { flex-wrap: wrap; }
+      .row dd { white-space: normal; }
+      .plan-rows div { flex-direction: column; align-items: flex-start; gap: 0; }
+      .plan-rows dd { white-space: normal; }
+    }
+    @media (min-width: 901px) and (max-height: 860px) {
+      .results { position: static; }
+    }
+  
+
+    /* ---- Bundle B additions (shared by the three Bundle B calculators) ---- */
+    .stack-gap { margin-top: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+    .chip { appearance: none; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--muted-2); background: #0f172a; border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 12px; transition: border-color 0.12s ease, background 0.12s ease; }
+    .chip:hover { border-color: rgba(234, 179, 8, 0.5); }
+    .chip[aria-pressed="true"] { border-color: var(--gold); background: rgba(234, 179, 8, 0.16); color: var(--gold-2); }
+    .chip:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+    .field select { width: 100%; background: var(--input-bg); color: var(--input-text); border: 1.5px solid var(--gold); border-radius: 10px; padding: 9px 11px; font-size: 15.5px; font-weight: 700; font-family: inherit; }
+    .field select:focus { outline: none; border-color: var(--gold-2); box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.32); }
+    .mode-pane[hidden] { display: none; }
+    .formula-box { margin-top: 8px; border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; background: rgba(15, 23, 42, 0.55); color: var(--muted-2); font-size: 12.5px; line-height: 1.65; }
+    .formula-box p { margin: 0 0 8px; }
+    .formula-box p:last-child { margin-bottom: 0; }
+    .formula-box code { font-family: var(--mono); font-size: 11.5px; color: var(--gold-2); background: rgba(234, 179, 8, 0.08); padding: 1px 5px; border-radius: 5px; white-space: normal; overflow-wrap: anywhere; }
+    .hl-pct { font-size: 0.42em; }
+    .target-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+    .target-card { border: 1px solid var(--line); border-radius: 14px; background: #0f172a; padding: 14px; min-width: 0; }
+    .target-card .tc-label { margin: 0 0 4px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+    .target-card .tc-big { margin: 0; font-family: var(--mono); font-size: clamp(20px, 2.4vw, 27px); font-weight: 800; color: var(--gold-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.15; }
+    .target-card .tc-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    .cat-list { margin: 10px 0 0; padding: 0 0 0 16px; color: var(--muted); font-size: 12px; }
+    .cat-list li { margin-bottom: 2px; }
+    .plan-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .plan-card .pct-live { color: var(--gold-2); }
+
+    /* stacked split bar (pure CSS, widths set by JS) */
+    .split-bar { display: flex; width: 100%; height: 42px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #0f172a; margin-top: 6px; }
+    .split-bar .seg { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #0f172a; transition: width 0.2s ease; }
+    .split-bar .seg span { padding: 0 4px; overflow: hidden; text-overflow: ellipsis; }
+    .split-bar .seg.tiny span { display: none; }
+    .seg-needs { background: #60a5fa; }
+    .seg-wants { background: #fb923c; }
+    .seg-savings { background: #4ade80; }
+    .seg-unassigned { background: #475569; color: #e2e8f0; }
+    .seg-venue { background: #60a5fa; }
+    .seg-catering { background: #34d399; }
+    .seg-photo { background: #fbbf24; }
+    .seg-attire { background: #f472b6; }
+    .seg-honeymoon { background: #a78bfa; }
+    .seg-buffer { background: #94a3b8; }
+    .bar-title { margin: 12px 0 0; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .split-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--muted-2); font-weight: 600; }
+    .split-legend li { display: inline-flex; align-items: center; gap: 6px; }
+    .split-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+    .split-legend strong { color: var(--text); font-family: var(--mono); font-weight: 700; }
+    .sw-needs, .sw-venue { background: #60a5fa; }
+    .sw-wants { background: #fb923c; }
+    .sw-savings { background: #4ade80; }
+    .sw-unassigned { background: #475569; }
+    .sw-catering { background: #34d399; }
+    .sw-photo { background: #fbbf24; }
+    .sw-attire { background: #f472b6; }
+    .sw-honeymoon { background: #a78bfa; }
+    .sw-buffer { background: #94a3b8; }
+
+    /* progress bar */
+    .progress { width: 100%; height: 18px; border-radius: 999px; background: #0f172a; border: 1px solid var(--line); overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #eab308, #facc15); width: 0%; transition: width 0.2s ease; }
+    .progress-fill.full { background: linear-gradient(90deg, #22c55e, #4ade80); }
+
+    /* percent total pill + small actions */
+    .pct-total { display: inline-flex; align-items: center; gap: 7px; margin: 2px 0 0; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--neutral); background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.26); }
+    .pct-total.gold { color: var(--gold-2); background: rgba(234, 179, 8, 0.14); border-color: rgba(234, 179, 8, 0.45); }
+    .pct-total.danger { color: #f87171; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); }
+    .row-note { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .plan-grid.three { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .target-grid { grid-template-columns: 1fr; }
+      .plan-grid.three { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .stack-gap { margin-top: 10px; }
+      .chip { padding: 7px 10px; font-size: 12px; }
+      .split-bar { height: 36px; }
+    }
+  
+
+  </style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Ledger &amp; Edge — back to top">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#eab308"/>
+          <path d="M8 21.5l5-5 3.5 3 7-8" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="23.5" cy="11.5" r="1.8" fill="#0f172a"/>
+        </svg>
+        <span>Ledger <span class="amp">&amp;</span> Edge</span>
+      </a>
+      <nav class="header-nav" aria-label="More free tools">
+        <a href="https://yunhahihu-creator.github.io/budget-50-30-20-calculator.html">50/30/20 Budget Calculator</a>
+        <a href="https://yunhahihu-creator.github.io/wedding-budget-split-calculator.html">Wedding Budget &amp; Split Calculator</a>
+      </nav>
+      <span class="header-tag">Free Tool · No Sign-up</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Free Emergency Fund Calculator</p>
+      <h1>Emergency Fund Calculator — <span class="accent">How Many Months Can You Cover?</span></h1>
+      <p class="sub">Enter the bills you must pay every month, choose how many months of runway you want, and see your target, what you have saved, the gap and when you will get there — with an optional APY for a high-yield savings account. Everything is calculated in your browser; nothing is sent anywhere.</p>
+    </section>
+
+    <div class="calc-grid" aria-label="Emergency fund calculator">
+      <div class="panel inputs">
+        <div class="group">
+          <h2 class="group-title"><span class="step">1</span>Essential Monthly Expenses</h2>
+          <div class="field">
+            <label for="expenses">Essential expenses per month ($)</label>
+            <input type="number" id="expenses" inputmode="decimal" step="any" min="0" value="3200" placeholder="3200" autocomplete="off" />
+            <span class="hint">Rent or mortgage, utilities, groceries, insurance, minimum debt payments, transport, childcare — the bills you must pay even if income stops</span>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2 class="group-title"><span class="step">2</span>Months of Runway</h2>
+          <div class="chips" role="group" aria-label="Runway presets">
+            <button type="button" class="chip" data-months="3" aria-pressed="false">3 months</button>
+            <button type="button" class="chip" data-months="6" aria-pressed="true">6 months</button>
+            <button type="button" class="chip" data-months="9" aria-pressed="false">9 months</button>
+            <button type="button" class="chip" data-months="12" aria-pressed="false">12 months</button>
+          </div>
+          <div class="field">
+            <label for="months">Months of expenses to cover</label>
+            <input type="number" id="months" inputmode="numeric" step="1" min="1" max="60" value="6" placeholder="6" autocomplete="off" />
+            <span class="hint">3 months if your income is stable · 6 for most households · 9–12 if income is variable or you support a family on one salary</span>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2 class="group-title"><span class="step">3</span>What You Have &amp; What You Add</h2>
+          <div class="grid2">
+            <div class="field">
+              <label for="current">Current savings ($)</label>
+              <input type="number" id="current" inputmode="decimal" step="any" min="0" value="4000" placeholder="4000" autocomplete="off" />
+              <span class="hint">Cash set aside for emergencies</span>
+            </div>
+            <div class="field">
+              <label for="contribution">Monthly contribution ($)</label>
+              <input type="number" id="contribution" inputmode="decimal" step="any" min="0" value="400" placeholder="400" autocomplete="off" />
+              <span class="hint">Added at the end of each month</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2 class="group-title"><span class="step">4</span>Savings Growth (optional)</h2>
+          <div class="field">
+            <label for="apyPct">High-yield savings APY (%)</label>
+            <input type="number" id="apyPct" inputmode="decimal" step="any" min="0" max="30" value="4" placeholder="4" autocomplete="off" />
+            <span class="hint">Annual percentage yield, compounded monthly — set 0 to ignore interest</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel results" id="results">
+        <div class="badges" aria-label="Emergency fund summary">
+          <span class="badge" id="badge-runway"><span class="dot"></span><span class="b-label">Runway now</span><strong id="badge-runway-value">—</strong></span>
+          <span class="badge" id="badge-target"><span class="dot"></span><span class="b-label">Target</span><strong id="badge-target-value">—</strong></span>
+          <span class="badge" id="badge-goal"><span class="dot"></span><span class="b-label">To goal</span><strong id="badge-goal-value">—</strong></span>
+        </div>
+
+        <p class="verdict" id="out-verdict">—</p>
+
+        <div class="drip-highlight">
+          <p class="hl-kicker" id="out-time-kicker">Time to a 6-month cushion</p>
+          <p class="hl-big"><span id="out-time">—</span><span class="hl-pct" id="out-time-badge">—</span></p>
+          <p class="hl-note" id="out-time-note">—</p>
+        </div>
+
+        <div class="target-grid">
+          <div class="target-card">
+            <p class="tc-label">Target fund</p>
+            <p class="tc-big" id="out-target">—</p>
+            <p class="tc-note" id="out-target-note">Essential expenses × months</p>
+          </div>
+          <div class="target-card">
+            <p class="tc-label">Gap to target</p>
+            <p class="tc-big" id="out-gap">—</p>
+            <p class="tc-note" id="out-gap-note">Target − current savings</p>
+          </div>
+        </div>
+
+        <div class="res-head"><span class="step">5</span>Progress to Target</div>
+        <div class="progress" role="img" aria-label="Progress toward the emergency fund target"><div class="progress-fill" id="progress-fill"></div></div>
+        <p class="table-note" id="progress-note">—</p>
+
+        <div class="res-head"><span class="step">6</span>Your Emergency Fund Numbers</div>
+        <dl class="rows">
+          <div class="row"><dt>Essential monthly expenses</dt><dd id="out-expenses">—</dd></div>
+          <div class="row sub"><dt>Months of runway</dt><dd id="out-months">—</dd></div>
+          <div class="row"><dt>Current savings</dt><dd id="out-current">—</dd></div>
+          <div class="row sub"><dt>Runway covered now</dt><dd id="out-runway">—</dd></div>
+          <div class="row sub"><dt>Monthly contribution</dt><dd id="out-contribution">—</dd></div>
+          <div class="row sub"><dt>APY (compounded monthly)</dt><dd id="out-apy">—</dd></div>
+          <div class="row"><dt>Months to goal</dt><dd id="out-months-to-goal">—</dd></div>
+          <div class="row sub"><dt>Estimated arrival</dt><dd id="out-arrival">—</dd></div>
+          <div class="row sub"><dt>Total contributed by then</dt><dd id="out-contributed">—</dd></div>
+          <div class="row sub"><dt>Interest earned by then</dt><dd id="out-interest">—</dd></div>
+        </dl>
+
+        <div class="res-head"><span class="step">7</span>Runway Milestones</div>
+        <div class="table-wrap" id="milestones-body"></div>
+        <p class="table-note">Each milestone uses the same savings, monthly contribution and APY. The highlighted row is the runway you selected.</p>
+
+        <div class="res-head"><span class="step">8</span>Year-by-Year Growth</div>
+        <div class="table-wrap" id="schedule-body"></div>
+        <p class="table-note" id="schedule-note">—</p>
+
+        <div class="res-head"><span class="step">9</span>Formula used</div>
+        <div class="formula-box" id="formula-box">
+          <p><code>Target fund = Essential monthly expenses × Months of runway</code></p>
+          <p><code>Gap = Target fund − Current savings (never below 0)</code></p>
+          <p><code>Months of runway covered now = Current savings ÷ Essential monthly expenses</code></p>
+          <p><code>Each month: Balance = Balance × (1 + APY ÷ 12) + Monthly contribution</code></p>
+          <p><code>At 0% APY: Months to goal = Gap ÷ Monthly contribution, rounded up</code></p>
+        </div>
+
+        <div class="cta-inline">
+          <div>
+            <p class="kicker">Put the plan in Excel</p>
+            <p class="title">Debt Payoff &amp; Savings Goal Tracker — Snowball vs Avalanche — $12</p>
+            <p class="desc">8 debts · 12 savings goals with progress and required monthly amount · 200-row payment log — or get it in Bundle B ($29, list $40).</p>
+          </div>
+          <a class="btn btn-gold" href="https://yunhahi.gumroad.com/l/debt-payoff-savings-tracker" target="_blank" rel="noopener noreferrer">View the tracker →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ PRODUCTS / CTA ============================ -->
+    <section class="section" id="tools" aria-labelledby="tools-title">
+      <h2 id="tools-title">Want this in Excel &amp; Google Sheets?</h2>
+      <p class="section-sub">Track the emergency fund as one of up to 12 savings goals beside your debts — the workbook shows the progress, the remaining amount and the monthly amount each goal needs.</p>
+      <div class="products">
+        <article class="product">
+          <span class="pill">Debt &amp; Savings Tracker · $12</span>
+          <h3>Debt Payoff &amp; Savings Goal Tracker — Snowball vs Avalanche</h3>
+          <p class="price">$12</p>
+          <p class="desc">Eight debts, twelve goals, one workbook — and a clear answer to “which one do I pay first?” Snowball and avalanche are compared month by month.</p>
+          <ul>
+            <li>6 sheets: Dashboard, Debt_List, Payment_Log, Snowball_vs_Avalanche, Savings_Goals, Guide</li>
+            <li>8 debts · 12 savings goals with progress and required monthly amount</li>
+            <li>Snowball vs avalanche: months to debt-free, payoff date and total interest</li>
+            <li>200-row payment log with principal / interest split</li>
+            <li>Excel &amp; Google Sheets compatible, no macros</li>
+          </ul>
+          <a class="btn" href="https://yunhahi.gumroad.com/l/debt-payoff-savings-tracker" target="_blank" rel="noopener noreferrer">View the tracker →</a>
+        </article>
+
+        <article class="product featured">
+          <span class="pill">Best value · Bundle B</span>
+          <h3>Personal &amp; Family Finance Reset Pack — Budget, Debt Payoff &amp; Wedding Planner</h3>
+          <p class="price">$29 <s>$40</s><span class="save">Save $11 · −28%</span></p>
+          <p class="desc">Three workbooks that reset the way your household runs its money: the yearly budget, the debt payoff plan and the wedding or newlywed budget.</p>
+          <ul>
+            <li>2026 Automated Budget &amp; Net Worth Tracker ($12)</li>
+            <li>Debt Payoff &amp; Savings Goal Tracker — Snowball vs Avalanche ($12)</li>
+            <li>Wedding &amp; Newlywed Budget Planner — Expense Split, Gift Ledger &amp; Home Loan ($16)</li>
+            <li>Excel &amp; Google Sheets compatible, no macros</li>
+          </ul>
+          <a class="btn btn-gold" href="https://yunhahi.gumroad.com/l/personal-family-finance-reset-pack" target="_blank" rel="noopener noreferrer">Get Bundle B — $29 →</a>
+        </article>
+
+        <article class="product">
+          <span class="pill">Free web tool</span>
+          <h3>Free 50/30/20 Budget Calculator</h3>
+          <p class="price">$0</p>
+          <p class="desc">Split your monthly take-home pay into needs, wants and savings or debt payoff — custom sliders, a stacked bar and a 12-month projection.</p>
+          <ul>
+            <li>Same style, same browser-only calculator</li>
+            <li>Works offline, no sign-up</li>
+            <li>On yunhahihu-creator.github.io</li>
+          </ul>
+          <a class="btn" href="https://yunhahihu-creator.github.io/budget-50-30-20-calculator.html">Open the budget calculator →</a>
+        </article>
+
+        <article class="product">
+          <span class="pill">Free web tool</span>
+          <h3>Free Wedding Budget &amp; Split Calculator</h3>
+          <p class="price">$0</p>
+          <p class="desc">Per-guest cost, category shares from venue to buffer, and who pays what — split 50/50 or by income ratio.</p>
+          <ul>
+            <li>Same style, same browser-only calculator</li>
+            <li>Works offline, no sign-up</li>
+            <li>On yunhahihu-creator.github.io</li>
+          </ul>
+          <a class="btn" href="https://yunhahihu-creator.github.io/wedding-budget-split-calculator.html">Open the wedding budget calculator →</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================ FAQ ============================ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Emergency fund calculator — FAQ</h2>
+      <p class="section-sub">How the runway target, the time to goal and the APY growth estimate are calculated here.</p>
+      <div class="faq">
+        <details open>
+          <summary>How much emergency fund do I need — 3, 6 or 12 months?</summary>
+          <p class="answer">The common rule is <strong>3 to 6 months</strong> of essential expenses. Choose <strong>3 months</strong> if you have a stable dual income and no dependants, <strong>6 months</strong> for most households, and <strong>9 to 12 months</strong> if your income is variable (freelance, commission, contract) or you support a family on one salary. The calculator multiplies your essential monthly expenses by the months you pick: <code>$3,200 × 6 = $19,200</code>.</p>
+        </details>
+        <details>
+          <summary>How is the time to goal calculated with APY growth?</summary>
+          <p class="answer">Each month the balance grows by the annual percentage yield divided by 12, then your monthly contribution is added: <code>Balance = Balance × (1 + APY ÷ 12) + Monthly contribution</code>. The calculator repeats this month by month until the balance reaches the target and reports the month you get there, how much you contributed and how much the interest added. Set APY to 0 to see the plain no-interest result (<code>gap ÷ monthly contribution</code>, rounded up).</p>
+        </details>
+        <details>
+          <summary>What counts as an essential monthly expense?</summary>
+          <p class="answer">Only the bills you must pay if your income stopped: rent or mortgage, utilities, groceries, insurance premiums, minimum debt payments, transport, childcare and essential medical costs. Leave out dining out, travel, subscriptions and other discretionary spending — those are the first things you would cut. If you already track a budget, your <strong>needs</strong> bucket is a good starting point.</p>
+        </details>
+      </div>
+    </section>
+
+    <p class="disclaimer"><strong>Disclaimer:</strong> For educational &amp; planning purposes only. APY is held constant for the whole projection and taxes on interest are not modeled; actual savings rates change. Nothing on this page is financial, tax or investment advice.</p>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© <span id="year">2026</span> Ledger &amp; Edge · Free tools &amp; spreadsheets</span>
+      <span><a href="https://yunhahihu-creator.github.io/budget-50-30-20-calculator.html">Free 50/30/20 Budget Calculator</a> · <a href="https://yunhahihu-creator.github.io/wedding-budget-split-calculator.html">Free Wedding Budget &amp; Split Calculator</a> · <a href="https://yunhahi.gumroad.com/" target="_blank" rel="noopener noreferrer">Ledger &amp; Edge on Gumroad →</a></span>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* CALC_START */
+    function xlRound(value, digits) {
+      if (typeof value !== 'number' || !isFinite(value)) return NaN;
+      var d = digits || 0;
+      var sign = value < 0 ? -1 : 1;
+      var abs = Math.abs(value);
+      var scaled = Number(abs.toPrecision(15) + 'e' + d);
+      if (!isFinite(scaled)) return NaN;
+      var rounded = Number(Math.round(scaled) + 'e-' + d);
+      return sign * rounded;
+    }
+
+    function numOrNull(v) {
+      if (v === null || v === undefined) return null;
+      if (typeof v === 'string') {
+        v = v.replace(/[,\s$%]/g, '');
+        if (v === '') return null;
+      }
+      var n = typeof v === 'number' ? v : Number(v);
+      return isFinite(n) ? n : null;
+    }
+
+    function clampNum(v, lo, hi) {
+      if (v < lo) return lo;
+      if (v > hi) return hi;
+      return v;
+    }
+
+    // Simulate month by month until the balance reaches the target.
+    // Returns { months, balance, contributed, interest } (unrounded) or null.
+    function growToTarget(start, monthly, r, target, maxMonths) {
+      if (!(target > 0)) return null;
+      if (start >= target) return { months: 0, balance: start, contributed: 0, interest: 0 };
+      var bal = start;
+      for (var m = 1; m <= maxMonths; m++) {
+        bal = bal * (1 + r) + monthly;
+        if (!isFinite(bal)) return null;
+        if (bal >= target - 1e-9) {
+          return { months: m, balance: bal, contributed: monthly * m, interest: bal - start - monthly * m };
+        }
+      }
+      return null;
+    }
+
+    // Emergency fund calculator.
+    // raw: { expenses, months, current, contribution, apyPct }
+    function computeEmergencyFund(raw) {
+      raw = raw || {};
+
+      var expenses = numOrNull(raw.expenses);
+      if (expenses === null || expenses < 0) expenses = 0;
+
+      var mRaw = numOrNull(raw.months);
+      if (mRaw === null) mRaw = 6;
+      var months = Math.round(clampNum(mRaw, 1, 60));
+
+      var current = numOrNull(raw.current);
+      if (current === null || current < 0) current = 0;
+
+      var contribution = numOrNull(raw.contribution);
+      if (contribution === null || contribution < 0) contribution = 0;
+
+      var apy = numOrNull(raw.apyPct);
+      if (apy === null) apy = 0;
+      apy = clampNum(apy, 0, 30);
+      var r = apy / 100 / 12;
+
+      var target = expenses * months;
+      var funded = target > 0 && current >= target;
+      var gap = target > 0 ? Math.max(0, target - current) : 0;
+      var runway = expenses > 0 ? current / expenses : null;
+      var progressPct = target > 0 ? Math.min(100, current / target * 100) : 0;
+      var plan = target > 0 ? growToTarget(current, contribution, r, target, 1200) : null;
+
+      var milestones = [];
+      var ms = [3, 6, 9, 12];
+      var i;
+      if (expenses > 0) {
+        for (i = 0; i < ms.length; i++) {
+          var tm = expenses * ms[i];
+          var pm = growToTarget(current, contribution, r, tm, 1200);
+          milestones.push({
+            months: ms[i],
+            target: xlRound(tm, 2),
+            monthsToReach: pm ? pm.months : null,
+            reached: pm ? pm.months === 0 : false
+          });
+        }
+      }
+
+      var schedule = [];
+      var bal = current;
+      if (target > 0 && (contribution > 0 || (r > 0 && current > 0))) {
+        var maxYears = plan ? Math.max(1, Math.min(10, Math.ceil(plan.months / 12))) : 10;
+        var y, k;
+        for (y = 1; y <= maxYears; y++) {
+          for (k = 0; k < 12; k++) bal = bal * (1 + r) + contribution;
+          if (!isFinite(bal)) break;
+          schedule.push({
+            year: y,
+            contributed: xlRound(contribution * 12 * y, 2),
+            interest: xlRound(bal - current - contribution * 12 * y, 2),
+            balance: xlRound(bal, 2)
+          });
+        }
+      }
+
+      return {
+        ok: expenses > 0,
+        expenses: xlRound(expenses, 2),
+        months: months,
+        target: xlRound(target, 2),
+        current: xlRound(current, 2),
+        contribution: xlRound(contribution, 2),
+        apyPct: apy,
+        gap: xlRound(gap, 2),
+        funded: funded,
+        runwayMonths: runway === null ? null : xlRound(runway, 2),
+        progressPct: xlRound(progressPct, 2),
+        reachable: !!plan,
+        monthsToGoal: plan ? plan.months : null,
+        goalBalance: plan ? xlRound(plan.balance, 2) : null,
+        totalContributed: plan ? xlRound(plan.contributed, 2) : null,
+        interestEarned: plan ? xlRound(plan.interest, 2) : null,
+        milestones: milestones,
+        schedule: schedule
+      };
+    }
+    /* CALC_END */
+
+    function isNum(v) { return typeof v === 'number' && isFinite(v); }
+    function fmtUsd(v) {
+      if (!isNum(v)) return '—';
+      var sign = v < 0 ? '-' : '';
+      return sign + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtPctTrim(v) {
+      if (!isNum(v)) return '—';
+      return (Math.round(v * 100) / 100) + '%';
+    }
+    function fmtMonths(v) {
+      if (!isNum(v)) return '—';
+      var r = Math.round(v * 100) / 100;
+      return r + (r === 1 ? ' month' : ' months');
+    }
+    function addMonthsLabel(months) {
+      if (!isNum(months)) return '—';
+      var d = new Date();
+      d.setDate(1);
+      d.setMonth(d.getMonth() + months);
+      return d.toLocaleString('en-US', { month: 'short', year: 'numeric' });
+    }
+
+    var el = {
+      expenses: document.getElementById('expenses'),
+      months: document.getElementById('months'),
+      current: document.getElementById('current'),
+      contribution: document.getElementById('contribution'),
+      apyPct: document.getElementById('apyPct')
+    };
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+
+    var out = {
+      badgeRunway: document.getElementById('badge-runway'),
+      badgeRunwayVal: document.getElementById('badge-runway-value'),
+      badgeTarget: document.getElementById('badge-target'),
+      badgeTargetVal: document.getElementById('badge-target-value'),
+      badgeGoal: document.getElementById('badge-goal'),
+      badgeGoalVal: document.getElementById('badge-goal-value'),
+      verdict: document.getElementById('out-verdict'),
+      timeKicker: document.getElementById('out-time-kicker'),
+      time: document.getElementById('out-time'),
+      timeBadge: document.getElementById('out-time-badge'),
+      timeNote: document.getElementById('out-time-note'),
+      target: document.getElementById('out-target'),
+      targetNote: document.getElementById('out-target-note'),
+      gap: document.getElementById('out-gap'),
+      gapNote: document.getElementById('out-gap-note'),
+      progressFill: document.getElementById('progress-fill'),
+      progressNote: document.getElementById('progress-note'),
+      expenses: document.getElementById('out-expenses'),
+      months: document.getElementById('out-months'),
+      current: document.getElementById('out-current'),
+      runway: document.getElementById('out-runway'),
+      contribution: document.getElementById('out-contribution'),
+      apy: document.getElementById('out-apy'),
+      monthsToGoal: document.getElementById('out-months-to-goal'),
+      arrival: document.getElementById('out-arrival'),
+      contributed: document.getElementById('out-contributed'),
+      interest: document.getElementById('out-interest'),
+      milestonesBody: document.getElementById('milestones-body'),
+      scheduleBody: document.getElementById('schedule-body'),
+      scheduleNote: document.getElementById('schedule-note')
+    };
+
+    function setBadge(box, tone) {
+      box.classList.remove('pass', 'danger', 'gold');
+      if (tone) box.classList.add(tone);
+    }
+
+    function readInputs() {
+      return {
+        expenses: el.expenses.value,
+        months: el.months.value,
+        current: el.current.value,
+        contribution: el.contribution.value,
+        apyPct: el.apyPct.value
+      };
+    }
+
+    function syncChips(res) {
+      chips.forEach(function (c) {
+        var on = Math.abs(res.months - Number(c.getAttribute('data-months'))) < 1e-9;
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    function buildMilestones(res) {
+      if (!res.ok) {
+        out.milestonesBody.innerHTML = '<p class="table-note" style="padding:10px 12px;margin:0">Enter your essential monthly expenses to see the 3, 6, 9 and 12-month milestones.</p>';
+        return;
+      }
+      var html = '<table class="data"><thead><tr><th>Runway</th><th>Target fund</th><th>Time to reach</th><th>Est. arrival</th></tr></thead><tbody>';
+      res.milestones.forEach(function (m) {
+        var cls = m.months === res.months ? ' class="total-row"' : '';
+        var time = m.monthsToReach === null ? '—' : (m.monthsToReach === 0 ? 'Reached' : m.monthsToReach + ' months');
+        var when = m.monthsToReach === null ? '—' : (m.monthsToReach === 0 ? 'Now' : addMonthsLabel(m.monthsToReach));
+        html += '<tr' + cls + '><td>' + m.months + ' months</td><td>' + fmtUsd(m.target) + '</td><td>' + time + '</td><td>' + when + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      out.milestonesBody.innerHTML = html;
+    }
+
+    function buildSchedule(res) {
+      if (!res.schedule.length) {
+        out.scheduleBody.innerHTML = '<p class="table-note" style="padding:10px 12px;margin:0">No growth to show yet — add a monthly contribution or an APY above 0.</p>';
+        out.scheduleNote.textContent = 'With no monthly contribution and no interest, the balance stays where it is.';
+        return;
+      }
+      var html = '<table class="data"><thead><tr><th>Year</th><th>Contributed</th><th>Interest earned</th><th>Balance</th></tr></thead><tbody>';
+      res.schedule.forEach(function (s) {
+        html += '<tr><td>Year ' + s.year + '</td><td>' + fmtUsd(s.contributed) + '</td><td>' + fmtUsd(s.interest) + '</td><td>' + fmtUsd(s.balance) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      out.scheduleBody.innerHTML = html;
+      var note = 'Balance = previous balance × (1 + APY ÷ 12) + monthly contribution, repeated 12 times per year.';
+      if (res.monthsToGoal !== null && res.monthsToGoal > 120) {
+        note += ' The goal is more than 10 years away, so the table stops at year 10.';
+      }
+      out.scheduleNote.textContent = note;
+    }
+
+    function update() {
+      var res = computeEmergencyFund(readInputs());
+      syncChips(res);
+
+      out.badgeRunwayVal.textContent = isNum(res.runwayMonths) ? fmtMonths(res.runwayMonths) : '—';
+      out.badgeTargetVal.textContent = res.ok ? fmtUsd(res.target) : '—';
+      out.badgeGoalVal.textContent = res.monthsToGoal === null ? '—' : (res.monthsToGoal === 0 ? 'Reached' : res.monthsToGoal + ' mo');
+      setBadge(out.badgeRunway, res.funded ? 'pass' : (isNum(res.runwayMonths) && res.runwayMonths >= res.months ? 'pass' : null));
+      setBadge(out.badgeTarget, res.ok ? 'gold' : null);
+      setBadge(out.badgeGoal, res.monthsToGoal === null ? (res.ok ? 'danger' : null) : (res.monthsToGoal === 0 ? 'pass' : 'gold'));
+
+      out.timeKicker.textContent = 'Time to a ' + res.months + '-month cushion';
+
+      if (!res.ok) {
+        out.verdict.textContent = 'Enter your essential monthly expenses to set an emergency fund target.';
+        out.verdict.className = 'verdict muted';
+        out.time.textContent = '—';
+        out.timeBadge.textContent = '—';
+        out.timeNote.textContent = 'The target is your essential monthly expenses × the months of runway you choose.';
+      } else if (res.funded) {
+        out.verdict.textContent = 'You are covered — ' + fmtUsd(res.current) + ' is ' + fmtMonths(res.runwayMonths) + ' of essential expenses, more than your ' + res.months + '-month target of ' + fmtUsd(res.target) + '.';
+        out.verdict.className = 'verdict';
+        out.time.textContent = 'Funded';
+        out.timeBadge.textContent = '0 months';
+        out.timeNote.textContent = 'You already have the full ' + fmtUsd(res.target) + ' target saved.';
+      } else if (res.monthsToGoal !== null) {
+        var yrs = Math.floor(res.monthsToGoal / 12);
+        var rem = res.monthsToGoal % 12;
+        var dur = yrs > 0 ? (yrs + 'y ' + rem + 'm') : (rem + 'm');
+        out.verdict.textContent = 'You have ' + fmtMonths(res.runwayMonths) + ' of runway (' + fmtUsd(res.current) + '). A ' + res.months + '-month cushion is ' + fmtUsd(res.target) + ', so you need ' + fmtUsd(res.gap) + ' more — about ' + res.monthsToGoal + ' months at ' + fmtUsd(res.contribution) + ' a month (' + fmtPctTrim(res.apyPct) + ' APY).';
+        out.verdict.className = 'verdict';
+        out.time.textContent = res.monthsToGoal + ' months';
+        out.timeBadge.textContent = dur;
+        out.timeNote.textContent = 'At ' + fmtUsd(res.contribution) + ' a month with ' + fmtPctTrim(res.apyPct) + ' APY you get there around ' + addMonthsLabel(res.monthsToGoal) + ' — ' + fmtUsd(res.totalContributed) + ' contributed plus ' + fmtUsd(res.interestEarned) + ' interest.';
+      } else {
+        out.verdict.textContent = 'You have ' + fmtMonths(res.runwayMonths) + ' of runway (' + fmtUsd(res.current) + ') — ' + fmtUsd(res.gap) + ' short of a ' + res.months + '-month cushion. Add a monthly contribution or an APY above 0 to see when you would get there.';
+        out.verdict.className = 'verdict';
+        out.time.textContent = '—';
+        out.timeBadge.textContent = 'not reachable';
+        out.timeNote.textContent = 'At ' + fmtUsd(res.contribution) + ' a month and ' + fmtPctTrim(res.apyPct) + ' APY the balance never reaches ' + fmtUsd(res.target) + '.';
+      }
+
+      out.target.textContent = res.ok ? fmtUsd(res.target) : '—';
+      out.targetNote.textContent = res.ok ? (fmtUsd(res.expenses) + ' × ' + res.months + ' months') : 'Essential expenses × months';
+      out.gap.textContent = res.ok ? fmtUsd(res.gap) : '—';
+      out.gapNote.textContent = res.funded ? 'Target reached — nothing left to save' : 'Target − current savings';
+
+      out.progressFill.style.width = (res.ok ? Math.max(0, Math.min(100, res.progressPct)) : 0) + '%';
+      out.progressFill.classList.toggle('full', res.funded);
+      out.progressNote.textContent = res.ok
+        ? fmtUsd(res.current) + ' of ' + fmtUsd(res.target) + ' · ' + fmtPctTrim(res.progressPct) + ' funded' + (res.funded ? ' — target reached' : '')
+        : 'Enter your essential monthly expenses to see your progress.';
+
+      out.expenses.textContent = res.ok ? fmtUsd(res.expenses) : '—';
+      out.months.textContent = res.months + (res.months === 1 ? ' month' : ' months');
+      out.current.textContent = fmtUsd(res.current);
+      out.runway.textContent = isNum(res.runwayMonths) ? fmtMonths(res.runwayMonths) : '—';
+      out.contribution.textContent = fmtUsd(res.contribution);
+      out.apy.textContent = fmtPctTrim(res.apyPct);
+      out.monthsToGoal.textContent = res.monthsToGoal === null ? '—' : (res.monthsToGoal === 0 ? 'Already reached' : res.monthsToGoal + ' months');
+      out.arrival.textContent = (res.monthsToGoal === null) ? '—' : (res.monthsToGoal === 0 ? 'Now' : addMonthsLabel(res.monthsToGoal));
+      out.contributed.textContent = res.totalContributed === null ? '—' : fmtUsd(res.totalContributed);
+      out.interest.textContent = res.interestEarned === null ? '—' : fmtUsd(res.interestEarned);
+
+      buildMilestones(res);
+      buildSchedule(res);
+
+      return res;
+    }
+
+    /* ---------- events ---------- */
+    [el.expenses, el.months, el.current, el.contribution, el.apyPct].forEach(function (input) {
+      input.addEventListener('input', update);
+      input.addEventListener('change', update);
+    });
+
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        el.months.value = c.getAttribute('data-months');
+        update();
+      });
+    });
+
+    var yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+    window.LedgerEdgeEmergencyFund = {
+      computeEmergencyFund: computeEmergencyFund,
+      growToTarget: growToTarget,
+      xlRound: xlRound,
+      update: update
+    };
+
+    update();
+  })();
+  </script>
+</body>
+</html>
